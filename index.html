@@ -74,6 +74,20 @@ button,input,a{font:inherit}.hidden{display:none!important}.mono{font-family:"Co
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 <link rel="stylesheet" href="portal-shell.css">
 <link rel="stylesheet" href="signup-entry.css">
+<style>
+.lc-copy{font:14px/1.55 Arial,sans-serif;overflow-wrap:anywhere;margin:14px 0}
+.lc-copy a{color:inherit;font-weight:bold;text-decoration:underline;text-underline-offset:3px}
+html[lang="es"] .lc-copy [lang="en"],html[lang="en"] .lc-copy [lang="es"],
+html[lang="es"] #hidePortalUpdate [lang="en"],html[lang="en"] #hidePortalUpdate [lang="es"],
+#portalUpdate[hidden],.legal-check[hidden]{display:none!important}
+#portalUpdate{background:#f1efe9;color:#161616;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 22px;margin:0 0 24px;border-left:4px solid #777}
+#portalUpdate button{border:1px solid #333;padding:12px;background:transparent;color:inherit;white-space:nowrap;cursor:pointer}
+.lc-accounts{border:1px solid #aaa;padding:18px;margin:24px 0 0;background:#efeee9;color:#171717;line-height:1.5}
+.lc-accounts summary{cursor:pointer;font-weight:bold}.lc-accounts p{font-size:15px;color:inherit}
+.lc-accounts form{display:flex;flex-wrap:wrap;align-items:end;gap:14px}.lc-accounts label{flex:1;min-width:min(100%,240px)}
+.lc-accounts select{width:100%;margin-top:6px;padding:12px;background:white;color:#111}.lc-accounts button:disabled{opacity:.55}
+@media(max-width:650px){#portalUpdate{display:block;padding:8px 16px 16px}}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -97,13 +111,14 @@ button,input,a{font:inherit}.hidden{display:none!important}.mono{font-family:"Co
       <div class="index">AUTH / 01</div>
       <h2 data-i18n="access">INICIAR SESIÓN</h2>
       <p data-i18n="credentials">Usá la misma cuenta que creaste al completar tu contrato.</p>
+      <div class="lc-copy"><div lang="es">Para proteger el acceso guardamos datos de cuenta, IP, ubicación aproximada y dispositivo por 90 días. <a href="privacy.html?lang=es" target="_blank" rel="noopener">Privacidad ↗</a></div><div lang="en">For security we log account details, IP, approximate location and device for 90 days. <a href="privacy.html?lang=en" target="_blank" rel="noopener">Privacy ↗</a></div></div>
       <div class="field"><label data-i18n="email">CORREO ELECTRÓNICO</label><input id="email" type="email" autocomplete="email" required></div>
       <div class="field"><label data-i18n="password">CONTRASEÑA</label><input id="password" type="password" autocomplete="current-password" required></div>
       <div class="recaptcha-wrap">
         <div class="g-recaptcha" data-sitekey="6LduKbotAAAAANSgY-j8XDh4obFwt6ssvjHSp3G5"></div>
       </div>
       <div class="security-note" data-i18n="securityNote">Este portal utiliza reCAPTCHA para proteger el acceso.</div>
-      <label class="legal-check">
+      <label class="legal-check" id="firstTerms">
         <input id="legalAccept" type="checkbox" required>
         <span data-i18n-html="legalAccept">He leído y acepto los <a href="terms.html" target="_blank" rel="noopener">Términos de uso</a> y la <a href="privacy.html" target="_blank" rel="noopener">Política de privacidad</a>.</span>
       </label>
@@ -111,13 +126,17 @@ button,input,a{font:inherit}.hidden{display:none!important}.mono{font-family:"Co
       <div class="legal-links"><a href="terms.html" target="_blank" rel="noopener" data-i18n="termsLink">TÉRMINOS DE USO ↗</a><a href="privacy.html" target="_blank" rel="noopener" data-i18n="privacyLink">POLÍTICA DE PRIVACIDAD ↗</a></div>
       <div id="loginError" class="error"></div><div id="debugBox" class="error" style="white-space:pre-wrap;font-family:monospace;font-size:12px"></div>
     </form>
-<form id="portalRegistrationForm" class="login-card" hidden><img src="assets/lowcut-logo.webp" alt="LOWCUT Records"><div class="index">AUTH / 02</div><h2>CREAR CUENTA</h2><p>Tu cuenta de LOWCUT te permite acceder al portal y a tus contratos.</p><div class="portal-registration-note">El registro se habilita con una invitación del sello. Pegá el enlace de tu contrato para crear la cuenta y completar tu perfil.</div><div class="field"><label for="portalInvitationLink">ENLACE DE INVITACIÓN</label><input id="portalInvitationLink" type="url" placeholder="https://…?contract=…" required></div><button class="primary" type="submit">CONTINUAR CON MI INVITACIÓN</button><div id="portalRegistrationError" class="error" role="status" aria-live="polite"></div></form></div>
+<form id="portalRegistrationForm" class="login-card" hidden><img src="assets/lowcut-logo.webp" alt="LOWCUT Records"><div class="index">AUTH / 02</div><h2>CREAR CUENTA</h2><p>Tu cuenta de LOWCUT te permite acceder al portal y a tus contratos.</p><div class="portal-registration-note">El registro se habilita con una invitación del sello. Pegá el enlace de tu contrato para crear la cuenta y completar tu perfil.</div><div class="lc-copy"><div lang="es">Verificamos tu correo para vincular tu perfil al contrato. Si sos menor de 18 años, coordiná la autorización de tu representante antes de registrarte.<br><a href="privacy.html?lang=es" target="_blank" rel="noopener">Privacidad</a> · <a href="terms.html?lang=es" target="_blank" rel="noopener">Términos</a> · <a href="https://lowcutrecords.github.io/LOWCUT-Contratos-Template/privacy.html?lang=es" target="_blank" rel="noopener noreferrer">Aviso de contratos</a></div><div lang="en">We verify your email to link your profile to your agreement. If you are under 18, arrange your legal representative’s permission before registering.<br><a href="privacy.html?lang=en" target="_blank" rel="noopener">Privacy</a> · <a href="terms.html?lang=en" target="_blank" rel="noopener">Terms</a> · <a href="https://lowcutrecords.github.io/LOWCUT-Contratos-Template/privacy.html?lang=en" target="_blank" rel="noopener noreferrer">Contract notice</a></div></div><div class="field"><label for="portalInvitationLink">ENLACE DE INVITACIÓN</label><input id="portalInvitationLink" type="url" placeholder="https://…?contract=…" required></div><button class="primary" type="submit">CONTINUAR CON MI INVITACIÓN</button><div id="portalRegistrationError" class="error" role="status" aria-live="polite"></div></form></div>
   </div>
 </section>
 
 <section id="loadingView" class="loading hidden"><div><strong>LOWCUT//</strong><p class="mono" data-i18n="loading">CARGANDO PORTAL...</p></div></section>
 
 <main id="dashboardView" class="dashboard hidden">
+  <aside id="portalUpdate" hidden>
+  <div class="lc-copy"><div lang="es"><strong>25 DIC 2026 · Cambios en el portal</strong><br>Actualizamos la información sobre contratos, la conservación de accesos por 90 días y el archivo de exartistas.<br><a href="privacy.html?lang=es" target="_blank" rel="noopener">Privacidad</a> · <a href="terms.html?lang=es" target="_blank" rel="noopener">Términos</a> · <a href="https://lowcutrecords.github.io/LOWCUT-Contratos-Template/privacy.html?lang=es" target="_blank" rel="noopener noreferrer">Aviso de contratos</a></div><div lang="en"><strong>25 DEC 2026 · Portal updates</strong><br>New details about contracts, 90-day access logs and the archive for former artists.<br><a href="privacy.html?lang=en" target="_blank" rel="noopener">Privacy</a> · <a href="terms.html?lang=en" target="_blank" rel="noopener">Terms</a> · <a href="https://lowcutrecords.github.io/LOWCUT-Contratos-Template/privacy.html?lang=en" target="_blank" rel="noopener noreferrer">Contract notice</a></div></div>
+  <button type="button" id="hidePortalUpdate"><span lang="es">Cerrar aviso</span><span lang="en">Dismiss</span></button>
+</aside>
   <section class="dash-head">
     <div>
       <div class="eyebrow" data-i18n="dashboardEyebrow">PORTAL PRIVADO / PANEL</div>
@@ -153,6 +172,15 @@ button,input,a{font:inherit}.hidden{display:none!important}.mono{font-family:"Co
       <div class="admin-metric"><strong id="adminPresavesCount">0</strong><span data-i18n="adminPresaves">PRE-SAVES ACTIVOS</span></div>
     </div>
     <div style="margin-top:20px"><div class="index" data-i18n="upcomingReleases">PRÓXIMOS LANZAMIENTOS</div><div id="adminUpcoming" class="admin-upcoming"></div></div>
+    <details class="lc-accounts">
+    <summary>Acceso de artistas · Solo lectura</summary>
+    <p>El archivo conserva la consulta de contratos anteriores y lanzamientos publicados asignados a la cuenta. Impide firmar y editar el perfil. Podés restaurar el acceso desde acá.</p>
+    <form id="archiveForm">
+      <label>Cuenta de artista<select id="archiveAccount" required></select></label>
+      <button class="web-btn" id="archiveToggle" type="submit" disabled>CAMBIAR ACCESO</button>
+    </form>
+    <p id="archiveResult" role="status"></p>
+  </details>
   </section>
 
 
@@ -200,6 +228,7 @@ button,input,a{font:inherit}.hidden{display:none!important}.mono{font-family:"Co
 <section id="publicPartnerManager" class="web-manager hidden"></section>
 
   <section id="loginActivitySection" class="portal-section hidden">
+    <p id="retentionStatus" role="status"></p>
     <div class="section-head"><div><div class="index">00 / SECURITY</div><h2 data-i18n="loginActivity">REGISTROS DE ACCESO</h2></div><p class="section-note" data-i18n="loginActivityNote">Historial de inicios de sesión registrados por el portal.</p></div>
     <div id="loginLogsList" class="login-log-list"></div>
   </section>
@@ -256,6 +285,7 @@ button,input,a{font:inherit}.hidden{display:none!important}.mono{font-family:"Co
     <div id="contractsGrid" class="grid"></div>
   </section>
 
+  <div class="lc-copy"><div lang="es"><a href="mailto:lowcut.label.arg@gmail.com?subject=Solicitud%20de%20baja%20o%20datos">Solicitar baja o consultar mis datos ↗</a> · <a href="privacy.html?lang=es" target="_blank" rel="noopener">Privacidad</a> · <a href="terms.html?lang=es" target="_blank" rel="noopener">Términos</a> · <a href="https://lowcutrecords.github.io/LOWCUT-Contratos-Template/privacy.html?lang=es" target="_blank" rel="noopener noreferrer">Aviso de contratos</a></div><div lang="en"><a href="mailto:lowcut.label.arg@gmail.com?subject=Account%20or%20data%20request">Request closure or manage my data ↗</a> · <a href="privacy.html?lang=en" target="_blank" rel="noopener">Privacy</a> · <a href="terms.html?lang=en" target="_blank" rel="noopener">Terms</a> · <a href="https://lowcutrecords.github.io/LOWCUT-Contratos-Template/privacy.html?lang=en" target="_blank" rel="noopener noreferrer">Contract notice</a></div></div>
   <div class="footer"><span>LOWCUT// RECORDS · ARGENTINA</span><span data-i18n="privatePortal">PRIVATE ARTIST PORTAL</span><span class="legal-footer-links"><a href="terms.html" target="_blank" rel="noopener" data-i18n="termsLink">TÉRMINOS DE USO</a><a href="privacy.html" target="_blank" rel="noopener" data-i18n="privacyLink">PRIVACIDAD</a></span></div>
 </main>
 
@@ -279,6 +309,7 @@ button,input,a{font:inherit}.hidden{display:none!important}.mono{font-family:"Co
   </div>
 </div>
 <script type="module">
+import { expired,retentionMs,legalRevision,archiveSelection,buenosAiresDay,historical } from './access-policy.mjs?v=20261225';
 import './signup-entry.mjs';
 import { buildContract, available, signatureUrl, disposableTestContract } from './contract-model.mjs?v=20261112-contracttypes1';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
@@ -286,7 +317,7 @@ import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from
 import {mountPortalShell} from './portal-shell.mjs';
 import {mountPublicPartners} from './public-partners.mjs';
 import { mountPublicArtists } from './public-artists.mjs';
-import { getFirestore, doc, getDoc, collection, getDocs, query, where, addDoc, setDoc, deleteDoc, serverTimestamp, writeBatch, runTransaction, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+import { getFirestore, doc, getDoc, collection, getDocs, query, where, addDoc, setDoc, deleteDoc, serverTimestamp, writeBatch, runTransaction, onSnapshot, orderBy, limit, Timestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyDcLpCPu-3eNKtd3j8w51RdiqCvP6L8WlU',
@@ -307,7 +338,9 @@ const loginView=$('loginView'), loadingView=$('loadingView'), dashboardView=$('d
 const loginForm=$('loginForm'), loginBtn=$('loginBtn'), loginError=$('loginError'), logoutBtn=$('logoutBtn');
 const logoutModal=$('logoutModal'), cancelLogout=$('cancelLogout'), confirmLogout=$('confirmLogout');
 const metadataModal=$('metadataModal'), metadataClose=$('metadataClose');
-let stopContractWatch=()=>{};
+let stopContractWatch=()=>{},stopRoleWatch=()=>{},cleanupTimer;
+let sweeping=false;
+const langPair=(es,en)=>currentLang==='en'?en:es;
 let cachedAdminUsers=[];
 let currentLang='es';
 let currentProfile=null;
@@ -318,10 +351,11 @@ let cachedPublicReleases=[];
 
 const i18n={
   es:{privateAccess:'ACCESO PRIVADO / LOWCUT// RECORDS',loginHero:'TU MÚSICA.<br>TU ESPACIO.',loginIntro:'Portal privado para artistas de LOWCUT//. Iniciá sesión con tu cuenta de LOWCUT para consultar lanzamientos, pre-saves y contratos asociados a tu perfil.',access:'INICIAR SESIÓN',credentials:'Usá la misma cuenta que creaste al completar tu contrato.',email:'CORREO ELECTRÓNICO',password:'CONTRASEÑA',enter:'ENTRAR AL PORTAL',logout:'CERRAR SESIÓN',loading:'CARGANDO PORTAL...',dashboardEyebrow:'PORTAL PRIVADO / PANEL',session:'SESIÓN ACTIVA',statReleases:'LANZAMIENTOS',statContracts:'CONTRATOS',statPresaves:'PRE-SAVES ACTIVOS',adminNote:'Tu cuenta tiene acceso administrativo. Este panel muestra todos los documentos disponibles en Firestore.',releases:'LANZAMIENTOS',releasesNote:'Fechas, estado y enlaces asociados a tus lanzamientos.',contracts:'CONTRATOS',contractsNote:'Contratos registrados por LOWCUT// Records para tu perfil.',privatePortal:'PORTAL PRIVADO DE ARTISTAS',hello:'HOLA',adminWelcome:'Estás usando una cuenta administradora. Podés consultar todos los lanzamientos y contratos registrados en el portal.',artistWelcome:'Acá vas a encontrar la información que LOWCUT// Records tiene asociada a tu perfil.',presave:'PRE-SAVE ↗',noPresave:'SIN PRE-SAVE',releaseDate:'FECHA',signed:'FIRMADO',contract:'CONTRATO',openContract:'VER CONTRATO ↗',noFile:'ARCHIVO NO VINCULADO',noReleases:'Todavía no hay lanzamientos disponibles para esta cuenta.',noContracts:'Todavía no hay contratos disponibles para esta cuenta.',admin:'ADMIN',artist:'ARTISTA',inactive:'Esta cuenta está desactivada. Contactá a LOWCUT// Records.',profileMissing:'Tu cuenta existe en Authentication, pero todavía no tiene un perfil configurado en Firestore.',loginFailed:'No se pudo iniciar sesión. Revisá el correo y la contraseña.',permissionError:'No se pudieron cargar los datos. Revisá las reglas de Firestore o los permisos de esta cuenta.',securityNote:'Este portal utiliza reCAPTCHA para proteger el acceso.',legalAccept:'He leído y acepto los <a href="terms.html" target="_blank" rel="noopener">Términos de uso</a> y la <a href="privacy.html" target="_blank" rel="noopener">Política de privacidad</a>.',termsLink:'TÉRMINOS DE USO ↗',privacyLink:'POLÍTICA DE PRIVACIDAD ↗',humanWrong:'Completá el reCAPTCHA antes de iniciar sesión.',loginRecorded:'Acceso registrado.',pendingSignature:'PENDIENTE DE FIRMA',signContract:'FIRMAR CONTRATO ↗',logoutTitle:'¿CERRAR SESIÓN?',logoutText:'Vas a salir del LOWCUT// Artist Portal. Para volver a entrar vas a necesitar tus credenciales.',cancel:'CANCELAR',confirmLogout:'SÍ, CERRAR SESIÓN',loginActivity:'REGISTROS DE ACCESO',loginActivityNote:'Historial de inicios de sesión registrados por el portal.',noLoginLogs:'Todavía no hay registros de acceso.',adminDashboardTitle:'DASHBOARD GENERAL',adminDashboardNote:'Resumen rápido del estado actual del sello dentro del portal.',adminArtists:'ARTISTAS',adminReleases:'LANZAMIENTOS',adminSigned:'CONTRATOS FIRMADOS',adminPending:'CONTRATOS PENDIENTES',adminPresaves:'PRE-SAVES ACTIVOS',upcomingReleases:'PRÓXIMOS LANZAMIENTOS',viewMetadata:'VER METADATA',metadataTitleLabel:'TÍTULO',metadataArtists:'ARTISTAS',metadataDate:'FECHA DE LANZAMIENTO',metadataGenre:'GÉNERO',metadataMaster:'TITULAR DEL MASTER',metadataIsrc:'ISRC',metadataUpc:'UPC',metadataCopyright:'COPYRIGHT',metadataStatus:'ESTADO',metadataPresave:'PRE-SAVE',notAvailable:'NO CARGADO'},
-  en:{privateAccess:'PRIVATE ACCESS / LOWCUT// RECORDS',loginHero:'YOUR MUSIC.<br>YOUR SPACE.',loginIntro:'Private portal for LOWCUT// artists. Sign in with your LOWCUT account to view releases, pre-saves and contracts linked to your profile.',access:'SIGN IN',credentials:'Use the same account you created when completing your contract.',email:'EMAIL',password:'PASSWORD',enter:'ENTER PORTAL',logout:'LOG OUT',loading:'LOADING PORTAL...',dashboardEyebrow:'PRIVATE PORTAL / DASHBOARD',session:'ACTIVE SESSION',statReleases:'RELEASES',statContracts:'CONTRACTS',statPresaves:'ACTIVE PRE-SAVES',adminNote:'Your account has administrative access. This panel shows all documents available in Firestore.',releases:'RELEASES',releasesNote:'Dates, status and links associated with your releases.',contracts:'CONTRACTS',contractsNote:'Contracts registered by LOWCUT// Records for your profile.',privatePortal:'PRIVATE ARTIST PORTAL',hello:'HELLO',adminWelcome:'You are using an administrator account. You can view every release and contract registered in the portal.',artistWelcome:'Here you will find the information LOWCUT// Records has linked to your profile.',presave:'PRE-SAVE ↗',noPresave:'NO PRE-SAVE',releaseDate:'DATE',signed:'SIGNED',contract:'CONTRACT',openContract:'VIEW CONTRACT ↗',noFile:'FILE NOT LINKED',noReleases:'There are no releases available for this account yet.',noContracts:'There are no contracts available for this account yet.',admin:'ADMIN',artist:'ARTIST',inactive:'This account is disabled. Contact LOWCUT// Records.',profileMissing:'Your Authentication account exists, but it does not yet have a Firestore profile.',loginFailed:'Could not sign in. Check the email and password.',permissionError:'Could not load portal data. Check Firestore rules or this account permissions.',securityNote:'This portal uses reCAPTCHA to protect access.',legalAccept:'I have read and accept the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.',termsLink:'TERMS OF USE ↗',privacyLink:'PRIVACY POLICY ↗',humanWrong:'Complete the reCAPTCHA before signing in.',loginRecorded:'Access recorded.',pendingSignature:'PENDING SIGNATURE',signContract:'SIGN CONTRACT ↗',logoutTitle:'LOG OUT?',logoutText:'You are about to leave the LOWCUT// Artist Portal. You will need your credentials to sign in again.',cancel:'CANCEL',confirmLogout:'YES, LOG OUT',loginActivity:'LOGIN ACTIVITY',loginActivityNote:'History of sign-ins recorded by the portal.',noLoginLogs:'There are no login records yet.'}
+  en:{privateAccess:'PRIVATE ACCESS / LOWCUT// RECORDS',loginHero:'YOUR MUSIC.<br>YOUR SPACE.',loginIntro:'Private portal for LOWCUT// artists. Sign in with your LOWCUT account to view releases, pre-saves and contracts linked to your profile.',access:'SIGN IN',credentials:'Use the same account you created when completing your contract.',email:'EMAIL',password:'PASSWORD',enter:'ENTER PORTAL',logout:'LOG OUT',loading:'LOADING PORTAL...',dashboardEyebrow:'PRIVATE PORTAL / DASHBOARD',session:'ACTIVE SESSION',statReleases:'RELEASES',statContracts:'CONTRACTS',statPresaves:'ACTIVE PRE-SAVES',adminNote:'Your account has administrative access. This panel shows all documents available in Firestore.',releases:'RELEASES',releasesNote:'Dates, status and links associated with your releases.',contracts:'CONTRACTS',contractsNote:'Contracts registered by LOWCUT// Records for your profile.',privatePortal:'PRIVATE ARTIST PORTAL',hello:'HELLO',adminWelcome:'You are using an administrator account. You can view every release and contract registered in the portal.',artistWelcome:'Here you will find the information LOWCUT// Records has linked to your profile.',presave:'PRE-SAVE ↗',noPresave:'NO PRE-SAVE',releaseDate:'DATE',signed:'SIGNED',contract:'CONTRACT',openContract:'VIEW CONTRACT ↗',noFile:'FILE NOT LINKED',noReleases:'There are no releases available for this account yet.',noContracts:'There are no contracts available for this account yet.',admin:'ADMIN',artist:'ARTIST',inactive:'This account is disabled. Contact LOWCUT// Records.',profileMissing:'Your Authentication account exists, but it does not yet have a Firestore profile.',loginFailed:'Could not sign in. Check the email and password.',permissionError:'Could not load portal data. Check Firestore rules or this account permissions.',securityNote:'This portal uses reCAPTCHA to protect access.',legalAccept:'I have read and accept the <a href="terms.html?lang=en" target="_blank" rel="noopener">Terms of Use</a> and <a href="privacy.html?lang=en" target="_blank" rel="noopener">Privacy Policy</a>.',termsLink:'TERMS OF USE ↗',privacyLink:'PRIVACY POLICY ↗',humanWrong:'Complete the reCAPTCHA before signing in.',loginRecorded:'Access recorded.',pendingSignature:'PENDING SIGNATURE',signContract:'SIGN CONTRACT ↗',logoutTitle:'LOG OUT?',logoutText:'You are about to leave the LOWCUT// Artist Portal. You will need your credentials to sign in again.',cancel:'CANCEL',confirmLogout:'YES, LOG OUT',loginActivity:'LOGIN ACTIVITY',loginActivityNote:'History of sign-ins recorded by the portal.',noLoginLogs:'There are no login records yet.'}
 };
 function t(k){return i18n[currentLang][k]||k}
-function applyLang(lang){currentLang=lang;document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>{const v=i18n[lang][el.dataset.i18n];if(v)el.textContent=v});document.querySelectorAll('[data-i18n-html]').forEach(el=>{const v=i18n[lang][el.dataset.i18nHtml];if(v)el.innerHTML=v});document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));if(currentProfile){renderDashboard(currentProfile,cachedReleases,cachedContracts);if(currentProfile.role==='admin')renderLoginLogs(cachedLoginLogs);}try{localStorage.setItem('lowcutPortalLang',lang)}catch(e){}}
+function applyLang(lang){currentLang=lang;document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>{const v=i18n[lang][el.dataset.i18n];if(v)el.textContent=v});document.querySelectorAll('[data-i18n-html]').forEach(el=>{const v=i18n[lang][el.dataset.i18nHtml];if(v)el.innerHTML=v});document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));if(currentProfile){renderDashboard(currentProfile,cachedReleases,cachedContracts);if(currentProfile.role==='admin')renderLoginLogs(cachedLoginLogs);}for(const link of document.querySelectorAll('a[data-i18n="termsLink"],a[data-i18n="privacyLink"],#firstTerms a'))link.href=(link.getAttribute('href').split('?')[0])+'?lang='+lang;
+try{localStorage.setItem('lowcutPortalLang',lang)}catch(e){}}
 document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.lang)));
 try{currentLang=localStorage.getItem('lowcutPortalLang')||'es'}catch(e){}applyLang(currentLang);
 
@@ -344,7 +378,7 @@ async function getApproxLocation(){
 async function recordLogin(user){
   try{
     const loc=await getApproxLocation();
-    await addDoc(collection(db,'loginLogs'),{
+    const entry={
       uid:user.uid,
       email:user.email||'',
       createdAt:serverTimestamp(),
@@ -353,9 +387,16 @@ async function recordLogin(user){
       city:loc.city,
       region:loc.region,
       country:loc.country,
-      device:navigator.userAgent,
-      portal:location.href
-    });
+      device:navigator.userAgent.slice(0,1024),
+      portal:location.origin+location.pathname
+    };
+    const logs=collection(db,'loginLogs');
+    try{
+      await addDoc(logs,{...entry,expiresAt:Timestamp.fromMillis(Date.now()+retentionMs)});
+    }catch(err){
+      if(err.code!=='permission-denied')throw err;
+      await addDoc(logs,entry);
+    }
   }catch(err){
     console.warn('No se pudo registrar el login:',err);
   }
@@ -373,8 +414,18 @@ loginForm.addEventListener('submit',async(e)=>{
   const originalLabel=loginBtn.textContent;
   loginBtn.textContent=currentLang==='es'?'INGRESANDO...':'SIGNING IN...';
   try{
+    const accepted=$('legalAccept').checked;
+    const key=await acceptanceKey($('email').value).catch(()=>'');
+    let remembered=false;
+    try{remembered=!!key&&!!localStorage.getItem(key)}catch{}
+    if(!accepted&&!remembered){
+      await initialChoice();
+      loginError.textContent=langPair('Leé y aceptá los términos para el primer ingreso.','Please review and accept the terms before your first sign-in.');
+      loginBtn.disabled=false;loginBtn.textContent=t('enter');return;
+    }
     const cred=await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);
     show(loadingView);
+    if(accepted&&key)try{localStorage.setItem(key,legalRevision)}catch{}
     recordLogin(cred.user).catch(()=>{});
     if(window.grecaptcha&&grecaptcha.reset) grecaptcha.reset();
   }catch(err){
@@ -398,8 +449,9 @@ metadataClose?.addEventListener('click',()=>metadataModal?.classList.add('hidden
 metadataModal?.addEventListener('click',(e)=>{if(e.target===metadataModal)metadataModal.classList.add('hidden')});
 
 onAuthStateChanged(auth,async(user)=>{
-  stopContractWatch();stopContractWatch=()=>{};
-  if(!user){currentProfile=null;cachedReleases=[];cachedContracts=[];cachedLoginLogs=[];cachedPublicReleases=[];loginBtn.disabled=false;loginBtn.textContent=t('enter');loginForm.reset();if(window.grecaptcha&&grecaptcha.reset) grecaptcha.reset();show(loginView);return;}
+  stopContractWatch();stopContractWatch=()=>{};stopRoleWatch();stopRoleWatch=()=>{};
+  clearInterval(cleanupTimer);$('archiveAccount').replaceChildren();$('archiveForm').onsubmit=null;
+  if(!user){currentProfile=null;cachedReleases=[];cachedContracts=[];cachedLoginLogs=[];cachedPublicReleases=[];loginBtn.disabled=false;loginBtn.textContent=t('enter');loginForm.reset();initialChoice();if(window.grecaptcha&&grecaptcha.reset) grecaptcha.reset();show(loginView);return;}
   show(loadingView);
   const debug=[];
   try{
@@ -411,6 +463,7 @@ onAuthStateChanged(auth,async(user)=>{
     debug.push('PROFILE: '+JSON.stringify({name:profile.name,role:profile.role,artistId:profile.artistId,active:profile.active}));
     if(profile.active!==true){throw new Error('ACCOUNT_INACTIVE');}
     currentProfile=profile;
+    inform(profile);
 
     let releases=[],contracts=[];
     try{releases=await loadCollection('releases',profile);debug.push('RELEASES: OK ('+releases.length+')');}
@@ -422,7 +475,7 @@ onAuthStateChanged(auth,async(user)=>{
     // It is shown to Dro and to admins until the signed contract is later stored in Firestore.
     const droPendingId='singularity-dro';
     const hasDroContract=contracts.some(c=>c.id===droPendingId);
-    if(!hasDroContract && (profile.role==='admin' || profile.artistId==='dro')){
+    if(!profile.archiveOnly && !hasDroContract && (profile.role==='admin' || profile.artistId==='dro')){
       contracts.push({
         id:droPendingId,legacyPlaceholder:true,artistId:'dro',artistIds:['dro'],
         title:'SINGULARITY',
@@ -435,13 +488,20 @@ onAuthStateChanged(auth,async(user)=>{
       try{cachedLoginLogs=await loadLoginLogs();}catch(e){console.warn('LOGIN LOGS ERROR',e);cachedLoginLogs=[];}
       try{cachedAdminUsers=await loadAdminUsers();}catch(e){console.warn('USERS ERROR',e);cachedAdminUsers=[];}
       try{cachedPublicReleases=await loadPublicReleases();}catch(e){console.warn('PUBLIC RELEASES ERROR',e);cachedPublicReleases=[];}
+      archiveControls();
+      cleanLogs();
+      cleanupTimer=setInterval(()=>{if(currentProfile?.role==='admin'){cachedLoginLogs=cachedLoginLogs.filter(e=>!expired(e.createdAt));renderLoginLogs(cachedLoginLogs);cleanLogs();}},3600000);
       await publicArtistManager.refresh();
       await publicPartnerManager.refresh();
       renderWebReleaseList();
     } else {cachedLoginLogs=[];cachedAdminUsers=[];cachedPublicReleases=[];}
     renderDashboard(profile,releases,contracts);
     const contractRef=collection(db,'contracts');
-    stopContractWatch=onSnapshot(profile.role==='admin'?contractRef:query(contractRef,where('authorizedUids','array-contains',user.uid)),snap=>{
+    stopRoleWatch=onSnapshot(doc(db,'users',user.uid),snapshot=>{
+      const p=snapshot.data();
+      if(auth.currentUser?.uid===user.uid&&(!p||p.active!==true||p.role!==profile.role||!!p.archiveOnly!==!!profile.archiveOnly))location.reload();
+    },()=>{if(auth.currentUser?.uid===user.uid)signOut(auth)});
+    if(!profile.archiveOnly)stopContractWatch=onSnapshot(profile.role==='admin'?contractRef:query(contractRef,where('authorizedUids','array-contains',user.uid)),snap=>{
       if(auth.currentUser?.uid!==user.uid)return;
       cachedContracts=snap.docs.map(d=>({...d.data(),id:d.id}));const legacy=contracts.find(c=>c.legacyPlaceholder);if(legacy&&!cachedContracts.some(c=>c.id===legacy.id))cachedContracts.push(legacy);renderContracts(cachedContracts);renderContractAdminList();$('contractCount').textContent=cachedContracts.length;
       if(profile.role==='admin')renderAdminDashboard(cachedReleases,cachedContracts,cachedAdminUsers);
@@ -460,26 +520,132 @@ onAuthStateChanged(auth,async(user)=>{
   }
 });
 
+
+// Remember the initial acknowledgement in this browser. A new policy version
+// prompts an informational notice rather than a new blocking acceptance.
+let emailRevision=0;
+async function acceptanceKey(value){
+  const email=value.trim().toLowerCase();
+  if(!email||!window.crypto?.subtle)return '';
+  const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lowcut/portal/'+email));
+  return 'lowcut.initial.'+Array.from(new Uint8Array(raw),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function initialChoice(){
+  const revision=++emailRevision;
+  const box=$('legalAccept');
+  box.required=true;$('firstTerms').hidden=false;box.checked=false;
+  try{
+    const key=await acceptanceKey($('email').value);
+    if(revision!==emailRevision||!key||!localStorage.getItem(key))return;
+    box.required=false;$('firstTerms').hidden=true;
+  }catch{}
+}
+$('email').addEventListener('input',initialChoice);
+$('email').addEventListener('change',()=>{if($('firstTerms').hidden)initialChoice()});
+initialChoice();
+function inform(profile){
+  const notice=$('portalUpdate');
+  notice.hidden=false;
+  const key='lowcut.notice.'+profile.uid;
+  try{notice.hidden=localStorage.getItem(key)===legalRevision}catch{}
+  $('hidePortalUpdate').onclick=()=>{
+    notice.hidden=true;
+    try{localStorage.setItem(key,legalRevision)}catch{}
+  };
+}
+
+// Expired records are excluded immediately. Admin sessions also clean up older
+// records with no expiresAt. TTL, when enabled in Firestore, runs independently.
+async function cleanLogs(){
+  if(sweeping||currentProfile?.role!=='admin')return;
+  sweeping=true;
+  try{
+    const cutoff=Timestamp.fromMillis(Date.now()-retentionMs);
+    for(let page=0;page<10&&currentProfile?.role==='admin';page++){
+      const docs=await getDocs(query(collection(db,'loginLogs'),where('createdAt','<=',cutoff),limit(100)));
+      if(docs.metadata.fromCache)break;
+      const old=docs.docs.filter(d=>expired(d.data().createdAt));
+      if(!old.length)break;
+      const batch=writeBatch(db);
+      for(const entry of old)batch.delete(entry.ref);
+      await batch.commit();
+      if(docs.size<100)break;
+    }
+    $('retentionStatus').textContent=langPair('Registros de los últimos 90 días.','Records from the last 90 days.');
+  }catch{
+    $('retentionStatus').textContent=langPair('No se pudo completar la limpieza de accesos vencidos. Revisá los permisos de Firebase.','Expired logs could not be cleared. Check Firebase permissions.');
+  }finally{sweeping=false;}
+}
 async function loadLoginLogs(){
-  const snap=await getDocs(collection(db,'loginLogs'));
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
-  rows.sort((a,b)=>{
-    const at=a.createdAt?.toMillis?a.createdAt.toMillis():0;
-    const bt=b.createdAt?.toMillis?b.createdAt.toMillis():0;
-    return bt-at;
-  });
-  return rows.slice(0,100);
+  const cutoff=Timestamp.fromMillis(Date.now()-retentionMs);
+  const snap=await getDocs(query(collection(db,'loginLogs'),where('createdAt','>',cutoff),orderBy('createdAt','desc'),limit(100)));
+  return snap.docs.map(d=>({...d.data(),id:d.id})).filter(r=>!expired(r.createdAt));
+}
+
+function archiveControls(){
+  const select=$('archiveAccount'),button=$('archiveToggle'),status=$('archiveResult');
+  const artists=cachedAdminUsers.filter(u=>u.role==='artist'&&u.active===true);
+  const selected=()=>artists.find(u=>u.id===select.value);
+  function display(){
+    const last=select.value;
+    select.replaceChildren(new Option('Elegí una cuenta',''));
+    for(const u of artists)select.add(new Option((u.name||u.email||u.id)+(u.archiveOnly?' · SOLO LECTURA':' · ACTIVA'),u.id));
+    if(artists.some(u=>u.id===last))select.value=last;
+    select.onchange=()=>{
+      button.disabled=!selected();
+      button.textContent=selected()?.archiveOnly?'RESTAURAR ACCESO':'PASAR A SOLO LECTURA';
+    };
+    select.onchange();
+  }
+  status.textContent='';display();
+  $('archiveForm').onsubmit=async event=>{
+    event.preventDefault();
+    const u=selected();
+    if(!u||button.disabled||currentProfile?.role!=='admin')return;
+    const next=!u.archiveOnly;
+    const list=next?archiveSelection(u.id,cachedContracts,cachedReleases,buenosAiresDay()):{archiveContractIds:[],archiveReleaseIds:[]};
+    const detail=next?'Solo lectura para '+list.archiveContractIds.length+' contratos y '+list.archiveReleaseIds.length+' lanzamientos.':'Podrá volver a completar documentos y firmar invitaciones vigentes.';
+    if(!confirm(button.textContent+' · '+(u.name||u.email||u.id)+'\n'+detail))return;
+    select.disabled=button.disabled=true;
+    try{
+      await runTransaction(db,async tx=>{
+        const ref=doc(db,'users',u.id),snap=await tx.get(ref),p=snap.data();
+        if(!p||p.role!=='artist'||p.active!==true||!!p.archiveOnly===next||p.artistId!==u.artistId)throw Error('Perfil modificado');
+        tx.update(ref,{...list,archiveOnly:next,archivedAt:next?serverTimestamp():null});
+      });
+      Object.assign(u,list,{archiveOnly:next});
+      status.textContent=next?'Cuenta en solo lectura.':'Acceso restaurado.';
+      populateContractArtists($('contractArtist').value);
+    }catch{status.textContent='No se pudo cambiar el acceso. Actualizá el portal y revisá los permisos.'}
+    finally{select.disabled=false;display();}
+  };
+}
+async function archivedDocuments(name,profile){
+  const ids=(name==='contracts'?profile.archiveContractIds:profile.archiveReleaseIds)||[];
+  const found=[];
+  for(const id of ids){
+    try{
+      const snapshot=await getDoc(doc(db,name,id));
+      if(!snapshot.exists())continue;
+      const item={...snapshot.data(),id:snapshot.id};
+      if(!item.authorizedUids?.includes(profile.uid))continue;
+      if(name==='contracts'&&!historical(item))continue;
+      found.push(item);
+    }catch(e){if(e.code!=='permission-denied')throw e;}
+  }
+  return found;
 }
 
 async function loadAdminUsers(){
   const snap=await getDocs(collection(db,'users'));
-  return snap.docs.map(d=>({id:d.id,...d.data()}));
+  return snap.docs.map(d=>({...d.data(),id:d.id}));
 }
 
 async function loadCollection(name,profile){
+  if(profile.archiveOnly)return archivedDocuments(name,profile);
   const ref=collection(db,name);
   const snap=profile.role==='admin'?await getDocs(ref):await getDocs(query(ref,where('authorizedUids','array-contains',profile.uid)));
-  return snap.docs.map(d=>({id:d.id,...d.data()}));
+  return snap.docs.map(d=>({...d.data(),id:d.id}));
 }
 
 function esc(v=''){return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
@@ -488,6 +654,10 @@ function renderDashboard(profile,releases,contracts){
   $('welcomeTitle').textContent=t('hello')+', '+(profile.name||'')+'.';
   $('welcomeText').textContent=profile.role==='admin'?t('adminWelcome'):t('artistWelcome');
   $('identityName').textContent=profile.name||'—';$('identityEmail').textContent=profile.email||'—';$('roleBadge').textContent=profile.role==='admin'?t('admin'):t('artist');
+  if(profile.archiveOnly){
+    $('roleBadge').textContent=langPair('SOLO LECTURA','READ ONLY');
+    $('welcomeText').textContent=langPair('Podés consultar tus contratos y lanzamientos anteriores. Para solicitar la baja escribí a lowcut.label.arg@gmail.com.','You can view your previous contracts and releases. To close the account, email lowcut.label.arg@gmail.com.');
+  }
   $('adminNote').classList.toggle('hidden',profile.role!=='admin');
   $('loginActivitySection').classList.toggle('hidden',profile.role!=='admin');
   $('adminDashboardSection').classList.toggle('hidden',profile.role!=='admin');
@@ -649,7 +819,10 @@ function openWebReleaseEditor(r){
 function releaseIdFromTitle(v){return String(v||'').replace(/[Λλ]/g,'a').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
 function artistIdFromName(v){return releaseIdFromTitle(v)}
 function artistIdsFromNames(names){return (names||[]).map(name=>{const key=artistIdFromName(name);const pub=cachedPublicArtists.find(a=>artistIdFromName(a.name)===key||(a.aliases||[]).some(n=>artistIdFromName(n)===key));if(pub)return pub.id;const match=cachedAdminUsers.find(u=>u.role==='artist'&&(artistIdFromName(u.artistId||'')===key||artistIdFromName(u.name||'')===key));return String(match?.artistId||key).trim()})}
-function authorizedUidsForArtists(artistIds,previous=[]){const mapped=cachedAdminUsers.filter(u=>u.role==='artist'&&u.active===true&&artistIds.includes(String(u.artistId||'').trim())).map(u=>u.id||u.uid).filter(Boolean);return mapped.length?[...new Set(mapped)]:Array.isArray(previous)?previous:[]}
+function authorizedUidsForArtists(artistIds,previous=[]){const mapped=cachedAdminUsers.filter(u=>u.role==='artist'&&u.active===true&&!u.archiveOnly&&artistIds.includes(String(u.artistId||'').trim())).map(u=>u.id||u.uid).filter(Boolean);const kept=(Array.isArray(previous)?previous:[]).filter(id=>{
+  const u=cachedAdminUsers.find(x=>x.id===id);
+  return u?.archiveOnly&&artistIds.includes(u.artistId);
+});return mapped.length?[...new Set([...mapped,...kept])]:Array.isArray(previous)?previous:[]}
 webCreateBtn?.addEventListener('click',openWebReleaseCreator);
 webModifyBtn?.addEventListener('click',()=>{webReleaseFormPanel.classList.add('hidden');webReleaseListPanel.classList.remove('hidden');renderWebReleaseList();webReleaseListPanel.scrollIntoView({behavior:'smooth',block:'start'});});
 $('webCancelBtn')?.addEventListener('click',()=>{webReleaseFormPanel.classList.add('hidden');webReleaseListPanel.classList.add('hidden');});
@@ -720,7 +893,7 @@ let contractDraftId='',contractSourceId='';
 const contractCreateBtn=$('contractCreateBtn'),contractModifyBtn=$('contractModifyBtn'),contractListPanel=$('contractListPanel'),contractFormPanel=$('contractFormPanel'),contractAdminList=$('contractAdminList'),contractAdminForm=$('contractAdminForm'),contractSaveBtn=$('contractSaveBtn'),contractDeleteBtn=$('contractDeleteBtn'),contractFormStatus=$('contractFormStatus');
 function contractIdFromValues(title,artistId){return releaseIdFromTitle((title||'')+(artistId||''))}
 function populateContractArtists(selected=''){
-  const sel=$('contractArtist');if(!sel)return;const rows=cachedAdminUsers.filter(u=>u.role==='artist').sort((a,b)=>String(a.name||a.artistId||'').localeCompare(String(b.name||b.artistId||'')));
+  const sel=$('contractArtist');if(!sel)return;const rows=cachedAdminUsers.filter(u=>u.role==='artist'&&(!u.archiveOnly||u.artistId===selected)).sort((a,b)=>String(a.name||a.artistId||'').localeCompare(String(b.name||b.artistId||'')));
   sel.innerHTML='<option value="">Nuevo artista por email</option>'+rows.map(u=>`<option value="${esc(u.artistId||'')}" data-uid="${esc(u.id||u.uid||'')}">${esc(u.name||u.artistId||u.email||'ARTISTA')}</option>`).join('');
   if(selected)sel.value=selected;
 }
@@ -774,7 +947,7 @@ contractAdminForm?.addEventListener('submit',async e=>{
     const title=$('contractTitle').value.trim(),artistId=$('contractArtist').value.trim();
     const targetId=originalId||contractDraftId||contractIdFromValues(title,artistId||$('contractInviteEmail').value);
     if(!targetId)throw new Error('No se pudo generar el ID.');
-    const user=cachedAdminUsers.find(u=>u.role==='artist'&&String(u.artistId||'')===artistId);
+    const user=cachedAdminUsers.find(u=>u.role==='artist'&&!u.archiveOnly&&String(u.artistId||'')===artistId);
     await runTransaction(db,async tx=>{
       const ref=doc(db,'contracts',targetId),snap=await tx.get(ref);
       if(!originalId&&snap.exists())throw new Error('Ese contrato ya existe. Abrilo desde Modificar o usá otro título.');

@@ -1,0 +1,27 @@
+// Integrate alongside contract-profile.rules.fragment. Replace the old matches,
+// do not stack overlapping grants. Other collections are outside this fragment.
+match /releases/{releaseId} {
+  allow get: if contractAdmin() || (contractAuthorized() && (!archiveOnly()
+    || releaseId in myProfile().data.get('archiveReleaseIds', [])));
+  allow list: if contractAdmin() || (contractAuthorized() && !archiveOnly());
+  allow create, update, delete: if contractAdmin();
+}
+function validPortalLog(d) {
+  return d.keys().hasOnly(['uid','email','createdAt','dateText','ip','city','region','country','device','portal','expiresAt'])
+    && d.uid == request.auth.uid && d.email == request.auth.token.email
+    && d.createdAt == request.time
+    && (!('expiresAt' in d) || (d.expiresAt is timestamp
+        && d.expiresAt >= request.time + duration.value(89,'d')
+        && d.expiresAt <= request.time + duration.value(91,'d')))
+    && d.ip is string && d.ip.size() <= 64
+    && d.city is string && d.region is string && d.country is string
+    && d.device is string && d.device.size() <= 1024
+    && d.portal is string && d.portal.size() <= 512
+    && d.dateText is string && d.dateText.size() <= 100;
+}
+match /loginLogs/{entry} {
+  allow create: if contractActiveUser() && validPortalLog(request.resource.data);
+  allow read: if contractAdmin();
+  allow delete: if contractAdmin() && resource.data.createdAt is timestamp
+    && resource.data.createdAt <= request.time - duration.value(90,'d');
+}

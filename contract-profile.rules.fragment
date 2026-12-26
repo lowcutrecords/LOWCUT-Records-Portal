@@ -1,12 +1,19 @@
 function contractActiveUser(){return request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && myProfile().data.active == true;}
 function contractAdmin(){return contractActiveUser() && myProfile().data.role == 'admin';}
 function contractAuthorized(){return contractActiveUser() && request.auth.uid in resource.data.get('authorizedUids',[]);}
+function archiveOnly(){return contractActiveUser() && myProfile().data.get('archiveOnly',false) == true;}
+function archiveContract(id){
+  return id in myProfile().data.get('archiveContractIds',[])
+    && (resource.data.get('status','') == 'signed'
+        || (resource.data.get('contractUrl','').matches('^https://.+[.]pdf([?#].*)?$')
+          && !(resource.data.get('status','') in ['pending','pending-signature'])));
+}
 // Replace the existing users, artists and contracts matches with this fragment.
 // Keep all other collection rules. Uses the existing myProfile() function.
 function contractPending(c) { return c.status in ['pending','pending-signature']; }
 function verifiedInvite(c) {
   return request.auth != null && request.auth.token.email_verified == true
-    && (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) || myProfile().data.active == true)
+    && (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) || (myProfile().data.active == true && !archiveOnly()))
     && c.get('invitationEmail','') == request.auth.token.email;
 }
 function openInvitation(c) { return c.get('active',true) == true && contractPending(c); }
@@ -27,7 +34,7 @@ match /users/{uid} {
   allow read: if request.auth != null && request.auth.uid == uid || contractAdmin();
   allow create: if contractAdmin() || registrationValid(uid);
   allow update: if contractAdmin() || (contractActiveUser() && request.auth.uid == uid
-    && resource.data.role == 'artist'
+    && !archiveOnly() && resource.data.role == 'artist'
     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
     && validProfileName(request.resource.data.name));
   allow delete: if contractAdmin();
@@ -35,7 +42,7 @@ match /users/{uid} {
 function ownArtistAfter(artistId) {
   let p = getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data;
   return request.auth != null && request.auth.token.email_verified == true
-    && p.active == true && p.role == 'artist' && p.artistId == artistId;
+    && p.active == true && p.role == 'artist' && !p.get('archiveOnly',false) && p.artistId == artistId;
 }
 match /artists/{artistId} {
   allow read: if contractAdmin() || (contractActiveUser() && myProfile().data.artistId == artistId);
@@ -56,17 +63,16 @@ function artistReleaseDateValid(value){
     && date >= (request.time-duration.value(3,'h')).date()+duration.value(14,'d');
 }
 // Band data stays in the same private contract document. Members are encoded as
-// name|DNI lines so every row can be validated without imposing a fixed count.
+// one name per line. Do not collect national identity numbers.
 // Authorization is a PDF (base64, at most 150 KiB), never a public file URL.
 function validBandData(r) {
-  return r.keys().hasOnly(['legal_name','artist_name','email','representative_dni','representative_role','band_members','authority_file_name','authority_file_data','authority_confirm','rights_confirm','third_party_confirm','fraud_confirm','contract_accept','electronic_signature','signature_date','signature_confirm'])
+  return r.keys().hasOnly(['legal_name','artist_name','email','representative_role','band_members','authority_file_name','authority_file_data','authority_confirm','rights_confirm','third_party_confirm','fraud_confirm','contract_accept','electronic_signature','signature_date','signature_confirm'])
     && validProfileName(r.artist_name)
     && r.email is string && r.email.size() > 0 && r.email.size() <= 254
-    && r.representative_dni is string && r.representative_dni.matches('^[0-9]{7,9}$')
     && r.representative_role in ['member','representative']
     && r.band_members is string && r.band_members.size() > 0 && r.band_members.size() <= 40000
-    && r.band_members.matches('^[^|\n]{1,150}[|][0-9]{7,9}(\n[^|\n]{1,150}[|][0-9]{7,9})*$')
-    && (r.representative_role != 'member' || r.band_members.split('\n').hasAny([r.legal_name+'|'+r.representative_dni]))
+    && r.band_members.matches('^[^|\\r\\n]{1,150}(\\n[^|\\r\\n]{1,150})*$')
+    && (r.representative_role != 'member' || r.band_members.split('\n').hasAny([r.legal_name]))
     && r.authority_confirm == 'Sí'
     && r.authority_file_name is string && r.authority_file_name.size() <= 160
     && r.authority_file_data is string && r.authority_file_data.size() <= 204800
@@ -78,14 +84,14 @@ function signatureSubjectValid(c,r) {
     ? (validBandData(r)
       && c.pageContent.es is string && c.pageContent.es.size() > 0
       && c.pageContent.en is string && c.pageContent.en.size() > 0)
-    : (r.release_date is string && artistReleaseDateValid(r.release_date));
+    : (!r.keys().hasAny(['representative_dni','band_members']) && r.release_date is string && artistReleaseDateValid(r.release_date));
 }
 function artistSignatureValid() {
   let c = resource.data;
   let d = request.resource.data;
   let p = myProfile().data;
   let uid = request.auth.uid;
-  return contractActiveUser() && p.role == 'artist' && request.auth.token.email_verified == true
+  return contractActiveUser() && !p.get('archiveOnly',false) && p.role == 'artist' && request.auth.token.email_verified == true
     && openInvitation(c) && (contractAuthorized() || verifiedInvite(c))
     && (c.get('artistId','') == '' || c.artistId == p.artistId)
     && get(/databases/$(database)/documents/artists/$(p.artistId)).data.active == true
@@ -115,7 +121,7 @@ function claimInvitationValid(){
   let p=getAfter(/databases/$(database)/documents/users/$(uid)).data;
   return request.auth != null && request.auth.token.email_verified == true
     && openInvitation(c) && (verifiedInvite(c)||contractAuthorized())
-    && p.active == true && p.role == 'artist'
+    && p.active == true && p.role == 'artist' && !p.get('archiveOnly',false)
     && (c.get('artistId','') == '' || c.artistId == p.artistId)
     && getAfter(/databases/$(database)/documents/artists/$(p.artistId)).data.active == true
     && d.diff(c).affectedKeys().hasOnly(['artistId','artistIds','authorizedUids','updatedAt'])
@@ -141,8 +147,9 @@ function labelCountersignValid(){
     && s.signedAtTimestamp == request.time && d.updatedAt == request.time;
 }
 match /contracts/{contractId} {
-  allow get: if contractAdmin() || contractAuthorized() || verifiedInvite(resource.data);
-  allow list: if contractAdmin() || contractAuthorized();
+  allow get: if contractAdmin() || verifiedInvite(resource.data)
+    || (contractAuthorized() && (!archiveOnly() || archiveContract(contractId)));
+  allow list: if contractAdmin() || (contractAuthorized() && !archiveOnly());
   allow create: if contractAdmin();
   allow update: if contractAdmin()
     ? (resource.data.status != 'signed'

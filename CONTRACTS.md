@@ -3,17 +3,15 @@
 ## Tipos de contrato
 
 - **Por lanzamiento** (`release_contract`, también el comportamiento de registros antiguos sin tipo): conserva formulario, anexo y validación de fecha de publicación a 14 días.
-- **Acuerdo de banda / exclusividad** (`band_agreement`): requiere texto completo ES/EN; pide nombre legal y DNI del firmante, carácter de integrante o representante, correo y una lista variable de integrantes con nombre y DNI. No pide canción, productores, género ni fecha de lanzamiento. Los porcentajes y vigencia se definen en el texto, sin valores de Lack insertados automáticamente.
-- Se admite autorización firmada en PDF de hasta 150 KiB, obligatoria cuando se representa a otras personas. Se conserva en el mismo documento privado del contrato, con los mismos permisos de acceso, sin crear URLs públicas. El aviso de email no envía el PDF ni los DNI de integrantes.
-- Los integrantes se guardan como líneas `nombre|DNI` en `releaseData.band_members`; permite validar cada línea en reglas sin limitar el número de integrantes a una cantidad fija. Rige un límite general de 40.000 caracteres. Los campos y el PDF también pueden guardarse como borrador; la declaración de autorización debe confirmarse personalmente al firmar.
+- **Acuerdo de banda / exclusividad** (`band_agreement`): requiere texto completo ES/EN; pide nombre legal del firmante, carácter de integrante o representante, correo y una lista variable de integrantes por nombre. No pide canción, productores, género ni fecha de lanzamiento. Los porcentajes y vigencia se definen en el texto, sin valores de Lack insertados automáticamente.
+- Se admite autorización firmada en PDF de hasta 150 KiB, obligatoria cuando se representa a otras personas. Se conserva en el mismo documento privado del contrato, con los mismos permisos de acceso, sin crear URLs públicas. El aviso de email no envía el PDF ni la lista de integrantes.
+- Los integrantes se guardan por nombre, uno por línea, en `releaseData.band_members`. El visor lee los nombres de anexos antiguos sin volver a pedir ni reenviar los números de documento. Rige un límite general de 40.000 caracteres. Los campos y el PDF también pueden guardarse como borrador; la declaración de autorización debe confirmarse personalmente al firmar.
 - El PDF es evidencia aportada por el firmante. Su carga no comprueba por sí misma la autenticidad de las firmas ni las facultades del representante: el sello debe revisar la autorización antes de aceptar.
 - Cambiar el tipo de un pendiente aumenta su revisión y limpia datos de borrador incompatibles. Un contrato firmado conserva su tipo, texto, integrantes, PDF y firmas; requiere nueva versión para cambios.
 
 ### Activación del nuevo tipo
 
-Revisar e integrar primero las funciones `validBandData` y `signatureSubjectValid` del fragmento de reglas, y la llamada correspondiente en `artistSignatureValid`. Sin ese cambio, las reglas anteriores rechazan la firma de acuerdos sin fecha de lanzamiento. Después publicar el template y finalmente el portal con el selector. No se requiere Cloud Functions, Storage ni migración de contratos existentes.
-
-Las reglas son una propuesta de permisos validada en emulador. Deben compararse con las reglas efectivamente publicadas antes de integrarlas; el fragmento no reemplaza las reglas de otras colecciones.
+Las reglas del repositorio son fragmentos para revisar y probar antes de integrar. GitHub Pages no publica permisos de Firebase. No habilitar nuevas firmas de banda hasta que Firestore admita el anexo sin DNI. Una denegación de permisos requiere revisar las reglas, nunca completar identificadores ficticios.
 
 Implementación coordinada con `lowcutrecords/LOWCUT-Contratos-Template`.
 
@@ -27,7 +25,19 @@ Implementación coordinada con `lowcutrecords/LOWCUT-Contratos-Template`.
 
 ## Aplicar las reglas
 
-Antes de activar el registro y las firmas en producción, comparar las reglas reales de Firebase y reemplazar sus tres matches `users`, `artists` y `contracts` por `contract-profile.rules.fragment`, junto con sus funciones auxiliares. Mantener la función existente `myProfile()` y todas las reglas de otras colecciones (releases, loginLogs, publicArtists, partners, etc.). No dejar un segundo match con permisos generales que permita eludir la protección de firmados.
+Comparar las reglas publicadas con los dos fragmentos. Conservar `myProfile()` y los permisos de colecciones ajenas al cambio. Sustituir las funciones y los bloques de `users`, `artists` y `contracts` por `contract-profile.rules.fragment`. Integrar `archive-access.rules.fragment` en los bloques de `loginLogs` y `releases`, conservando permisos adicionales imprescindibles para integraciones autorizadas. Evitar permisos superpuestos. Verificar la combinación en emulador antes de publicarla en el proyecto correcto.
+
+### Archivo de artistas
+
+En el resumen de administración, abrir **Acceso de artistas · Solo lectura**, seleccionar la cuenta y revisar los totales antes de confirmar. El perfil debe quedar activo y conservar su rol. El sistema usa `archiveOnly` y congela los identificadores de contratos y lanzamientos anteriores en `archiveContractIds` y `archiveReleaseIds`. Siempre se exige la asignación actual al documento. Aplicar el modo al terminar la relación y revisar la selección. La misma sección permite restaurar el acceso. El cierre de cuenta se tramita aparte. Los PDF históricos alojados en sitios públicos conservan la visibilidad de su servidor de origen. No añadir documentación privada a repositorios públicos.
+
+### Plazos de acceso
+
+Cada nuevo registro de `loginLogs` lleva `createdAt` del servidor y `expiresAt` de tipo fecha a 90 días. Las reglas antiguas pueden rechazar este campo. La interfaz en ese caso conserva el formato anterior. Activar en Firestore la política TTL de la colección `loginLogs` sobre `expiresAt` para que la purga sea independiente de las sesiones, previa verificación de facturación. La purga de Firebase puede tener demora. El portal también excluye los vencidos de la consulta y ejecuta una limpieza de registros con fecha válida al entrar un administrador y cada hora de sesión. Se procesa un máximo de 1.000 por ciclo. Si aparece un error de limpieza, revisar permisos de borrado de registros vencidos. Ningún contrato entra en esta limpieza.
+
+### Avisos
+
+La aceptación inicial se recuerda en el navegador. Cambiar `legalRevision` y el resumen del aviso solo ante novedades importantes. La notificación se cierra sin bloquear la consulta. Los avisos de contratos se mantienen en el repositorio de firma.
 
 El fragmento usa el esquema confirmado por el propietario: `users` con `active`, `artistId`, `email`, `name`, `role`; `artists` con `active`, `name`. Añade `registrationContractId` a nuevos usuarios para comprobar la invitación. Los registros se crean con rol de artista, con email verificado y con el perfil artístico en la misma operación atómica. No hay migraciones de datos de producción incluidas.
 
@@ -39,5 +49,5 @@ Requiere Node 22 y Java para el emulador. Ejecutar `npm install`, luego `npm tes
 
 Las pruebas comprueban invitaciones verificadas, registro atómico y asignación, lectura por usuario, estado pendiente, firma, revisión del texto, bloqueo por desactivación, rechazo de escalada de permisos y conservación de firmados. La configuración `firebase.tests.json` es exclusivamente local; no usarla para desplegar reglas.
 
-El dominio definitivo está pendiente de confirmar. Cambiar únicamente `TEMPLATE_URL` cuando el dominio ya esté operativo. No se necesita renombrar el repositorio.
+El enlace de GitHub Pages para contratos redirige al dominio configurado por el repositorio de firma.
 
