@@ -88,7 +88,18 @@ html[lang="es"] #hidePortalUpdate [lang="en"],html[lang="en"] #hidePortalUpdate 
 .lc-accounts select{width:100%;margin-top:6px;padding:12px;background:white;color:#111}.lc-accounts button:disabled{opacity:.55}
 @media(max-width:650px){#portalUpdate{display:block;padding:8px 16px 16px}}
 </style>
-</head>
+<style>
+#contractAdminForm [hidden]{display:none!important}
+#contractAdminForm .field{min-width:0}
+#contractAdminForm textarea{box-sizing:border-box;width:100%;min-height:64px;resize:vertical;padding:12px;background:#fff;color:#111;border:1px solid #333;font:14px/1.5 Arial,sans-serif}
+#contractAdminForm .help{font:13px/1.5 Arial,sans-serif;color:#444;margin:6px 0}
+#termsPanel{border-block:1px solid #999;padding:18px 0;margin:8px 0}
+#termsFields{margin:16px 0}
+#termsPanel details{background:#101010;color:#fff;padding:14px}
+#termsPanel summary{cursor:pointer;font-size:15px;font-weight:bold}
+#termsPanel select{margin-top:12px}
+#termsPreview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;font:15px/1.5 Arial,sans-serif;padding:8px}
+</style></head>
 <body>
 <header class="topbar">
   <div class="brand">LOWCUT// ARTIST PORTAL</div>
@@ -173,7 +184,7 @@ html[lang="es"] #hidePortalUpdate [lang="en"],html[lang="en"] #hidePortalUpdate 
     </div>
     <div style="margin-top:20px"><div class="index" data-i18n="upcomingReleases">PRÓXIMOS LANZAMIENTOS</div><div id="adminUpcoming" class="admin-upcoming"></div></div>
     <details class="lc-accounts">
-    <summary>Acceso de artistas · Solo lectura</summary>
+    <summary>Acceso de artistas y partners · Solo lectura</summary>
     <p>El archivo conserva la consulta de contratos anteriores y lanzamientos publicados asignados a la cuenta. Impide firmar y editar el perfil. Podés restaurar el acceso desde acá.</p>
     <form id="archiveForm">
       <label>Cuenta de artista<select id="archiveAccount" required></select></label>
@@ -255,16 +266,22 @@ html[lang="es"] #hidePortalUpdate [lang="en"],html[lang="en"] #hidePortalUpdate 
         <input type="hidden" id="contractOriginalId">
         <div class="index" id="contractFormMode">NUEVO CONTRATO</div>
         <div class="contract-form-grid" style="margin-top:16px">
+          <div class="field full"><label for="contractType">PLANTILLA DE CONTRATO</label><select id="contractType"><option value="release_contract">Artist Release Agreement · Distribución por lanzamiento</option><option value="exclusive_artist">Exclusive Artist Agreement · Exclusividad individual</option><option value="band_agreement">Exclusive Band Agreement · Exclusividad de banda</option><option value="partner_agreement">Partner Agreement · Colaboración</option></select><div id="contractTypeHelp" class="help"></div></div>
           <div class="field"><label>ID INTERNO (AUTOMÁTICO)</label><input id="contractId" readonly placeholder="closetoyouzanx"><div class="contract-id-note">Automático al crear. El ID se conserva al editar para mantener los enlaces.</div></div>
-          <div class="field"><label>TÍTULO DEL CONTRATO *</label><input id="contractTitle" required placeholder="Acuerdo de Lack / título del lanzamiento"></div>
-          <div class="field"><label>ARTISTA / PERFIL EXISTENTE</label><select id="contractArtist"><option value="">Seleccionar artista</option></select></div>
-          <div class="field"><label for="contractInviteEmail">EMAIL DE INVITACIÓN</label><input id="contractInviteEmail" type="email" autocomplete="email" placeholder="artista@ejemplo.com"><div class="help">Para un artista nuevo, dejá el perfil sin seleccionar e ingresá su email. Se creará su perfil al registrarse.</div></div>
+          <div class="field"><label>TÍTULO DEL CONTRATO *</label><input id="contractTitle" required placeholder="Nombre del lanzamiento, proyecto o medio"></div>
+          <div class="field"><label>PERFIL EXISTENTE</label><select id="contractArtist"><option value="">Seleccionar artista</option></select></div>
+          <div class="field"><label for="contractInviteEmail">EMAIL DE INVITACIÓN</label><input id="contractInviteEmail" type="email" autocomplete="email" placeholder="contacto@ejemplo.com"><div class="help">Elegí un perfil o ingresá el correo de quien firmará. Para menores, invitá al representante legal. Compartí el enlace en privado.</div></div>
           <div class="field"><label for="contractActive">DISPONIBILIDAD</label><select id="contractActive"><option value="true">HABILITADO</option><option value="false">DESACTIVADO</option></select></div>
-          <div class="field full"><label for="contractPageEs">TEXTO DE LA PÁGINA · ESPAÑOL</label><textarea id="contractPageEs" rows="12" maxlength="40000"></textarea><div class="help">Texto completo del contrato, sin HTML. Vacío conserva el texto del template. Un contrato firmado requiere una nueva versión para cambiarlo.</div></div>
+          <section id="termsPanel" class="field full" hidden>
+            <h3>Condiciones particulares</h3>
+            <p class="help">Los datos de este acuerdo se guardan en el portal privado. Indicá el nombre legal de quien firmará por LOWCUT y verificá las facultades de representación. No incluyas documentos de identidad. Redactá las condiciones libres en ambos idiomas cuando requieran traducción.</p>
+            <div class="contract-form-grid" id="termsFields"></div>
+            <details><summary>Revisar texto completo para firma</summary><select id="previewLanguage" aria-label="Idioma del acuerdo"><option value="es">Español</option><option value="en">English</option></select><pre id="termsPreview"></pre></details>
+          </section>
+          <div class="field full"><label for="contractPageEs">TEXTO DE LA PÁGINA · ESPAÑOL</label><textarea id="contractPageEs" rows="12" maxlength="40000"></textarea><div class="help">Revisá las dos versiones. Los cambios de condiciones se agregan automáticamente al inicio del texto. Para modificar un firmado usá una nueva versión.</div></div>
           <div class="field full"><label for="contractPageEn">TEXTO DE LA PÁGINA · INGLÉS</label><textarea id="contractPageEn" rows="12" maxlength="40000"></textarea></div>
           <div class="field"><label>ESTADO *</label><select id="contractStatus" required><option value="pending">PENDIENTE</option><option value="signed">FIRMADO</option></select></div>
           <div class="field"><label>FECHA DE FIRMA</label><input id="contractSignedAt" type="date"></div>
-          <div class="field"><label for="contractType">TIPO DE CONTRATO</label><select id="contractType"><option value="release_contract">POR LANZAMIENTO</option><option value="band_agreement">ACUERDO DE BANDA / EXCLUSIVIDAD</option></select><div id="contractTypeHelp" class="help">Pide los datos de un lanzamiento.</div></div>
           <div class="field full"><label>URL DEL CONTRATO / FIRMA</label><input id="contractUrl" type="url" placeholder="https://..."><div class="web-help">Podés elegir un PDF del repo o pegar un enlace de firma.</div></div>
         </div>
 
@@ -311,10 +328,12 @@ html[lang="es"] #hidePortalUpdate [lang="en"],html[lang="en"] #hidePortalUpdate 
 <script type="module">
 import { expired,retentionMs,legalRevision,archiveSelection,buenosAiresDay,historical } from './access-policy.mjs?v=20261225';
 import './signup-entry.mjs';
-import { buildContract, available, signatureUrl, disposableTestContract } from './contract-model.mjs?v=20261112-contracttypes1';
+import {createAgreementEditor} from './agreement-editor.mjs?v=20261226a';
+import {kinds,recipientRole} from './agreement-terms.mjs?v=20261226a';
+import { buildContract, available, signatureUrl, disposableTestContract } from './contract-model.mjs?v=20261226a';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-import {mountPortalShell} from './portal-shell.mjs';
+import {mountPortalShell} from './portal-shell.mjs?v=20261226a';
 import {mountPublicPartners} from './public-partners.mjs';
 import { mountPublicArtists } from './public-artists.mjs';
 import { getFirestore, doc, getDoc, collection, getDocs, query, where, addDoc, setDoc, deleteDoc, serverTimestamp, writeBatch, runTransaction, onSnapshot, orderBy, limit, Timestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
@@ -584,7 +603,7 @@ async function loadLoginLogs(){
 
 function archiveControls(){
   const select=$('archiveAccount'),button=$('archiveToggle'),status=$('archiveResult');
-  const artists=cachedAdminUsers.filter(u=>u.role==='artist'&&u.active===true);
+  const artists=cachedAdminUsers.filter(u=>['artist','partner'].includes(u.role)&&u.active===true);
   const selected=()=>artists.find(u=>u.id===select.value);
   function display(){
     const last=select.value;
@@ -610,7 +629,7 @@ function archiveControls(){
     try{
       await runTransaction(db,async tx=>{
         const ref=doc(db,'users',u.id),snap=await tx.get(ref),p=snap.data();
-        if(!p||p.role!=='artist'||p.active!==true||!!p.archiveOnly===next||p.artistId!==u.artistId)throw Error('Perfil modificado');
+        if(!p||!['artist','partner'].includes(p.role)||p.active!==true||!!p.archiveOnly===next||p.artistId!==u.artistId)throw Error('Perfil modificado');
         tx.update(ref,{...list,archiveOnly:next,archivedAt:next?serverTimestamp():null});
       });
       Object.assign(u,list,{archiveOnly:next});
@@ -642,6 +661,7 @@ async function loadAdminUsers(){
 }
 
 async function loadCollection(name,profile){
+  if(profile.role==='partner'&&name==='releases')return [];
   if(profile.archiveOnly)return archivedDocuments(name,profile);
   const ref=collection(db,name);
   const snap=profile.role==='admin'?await getDocs(ref):await getDocs(query(ref,where('authorizedUids','array-contains',profile.uid)));
@@ -654,6 +674,12 @@ function renderDashboard(profile,releases,contracts){
   $('welcomeTitle').textContent=t('hello')+', '+(profile.name||'')+'.';
   $('welcomeText').textContent=profile.role==='admin'?t('adminWelcome'):t('artistWelcome');
   $('identityName').textContent=profile.name||'—';$('identityEmail').textContent=profile.email||'—';$('roleBadge').textContent=profile.role==='admin'?t('admin'):t('artist');
+  const partner=profile.role==='partner';
+  for(const el of [$('releaseCount'),$('presaveCount')])el.closest('.stat').style.display=partner?'none':'';
+  if(partner){
+    $('roleBadge').textContent='PARTNER';
+    $('welcomeText').textContent=langPair('Consultá tus colaboraciones, anexos y firmas en Contratos.','View your partnerships, annexes and signatures under Contracts.');
+  }
   if(profile.archiveOnly){
     $('roleBadge').textContent=langPair('SOLO LECTURA','READ ONLY');
     $('welcomeText').textContent=langPair('Podés consultar tus contratos y lanzamientos anteriores. Para solicitar la baja escribí a lowcut.label.arg@gmail.com.','You can view your previous contracts and releases. To close the account, email lowcut.label.arg@gmail.com.');
@@ -731,7 +757,7 @@ function showMetadata(r){
 window.showMetadata=showMetadata;
 
 function renderReleases(items){const box=$('releasesGrid');if(!items.length){box.innerHTML='<div class="empty">'+esc(t('noReleases'))+'</div>';return;}box.innerHTML=items.map((r,i)=>{const p=safeUrl(r.presave);return `<article class="card"><div class="card-top"><span class="tag">RELEASE</span><span class="mono" style="font-size:10px;color:#777">${esc(r.id)}</span></div><h3>${esc(r.title||r.id)}</h3><p><b>${esc(t('releaseDate'))}:</b> ${esc(r.releaseDate||'—')}</p><div class="card-actions">${p?`<a href="${esc(p)}" target="_blank" rel="noopener">${esc(t('presave'))}</a>`:`<span class="disabled">${esc(t('noPresave'))}</span>`}<button class="metadata-btn" type="button" data-meta-index="${i}">${esc(t('viewMetadata'))}</button></div></article>`}).join('');box.querySelectorAll('[data-meta-index]').forEach(btn=>btn.addEventListener('click',()=>showMetadata(items[Number(btn.dataset.metaIndex)])));}
-function renderContracts(items){const box=$('contractsGrid');if(!items.length){box.innerHTML='<div class="empty">'+esc(t('noContracts'))+'</div>';return;}box.innerHTML=items.map(c=>{const fallbackUrls={'close-to-you-zanx':'assets/zanx-close-to-you.pdf'};const url=safeUrl(c.contractUrl)||fallbackUrls[c.id]||signatureUrl(c.id);const rawStatus=String(c.status||'').toLowerCase();const isPending=['pending','pending-signature'].includes(rawStatus);const status=(rawStatus==='signed'?t('signed'):isPending?t('pendingSignature'):(c.status||'—'))+(rawStatus==='signed'&&c.signature?.acceptedText?(c.labelSignature?' · SELLO FIRMADO':' · SELLO PENDIENTE'):'')+(!available(c)?' · DESACTIVADO':'');const actionLabel=isPending&&available(c)?t('signContract'):t('openContract');return `<article class="card"><div class="card-top"><span class="tag">${esc(t('contract'))}</span><span class="tag">${esc(status)}</span></div><h3>${esc(c.title||c.id)}</h3><p class="mono">${esc(c.id)}</p><div class="card-actions">${url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(actionLabel)}</a>`:`<span class="disabled">${esc(t('noFile'))}</span>`}</div></article>`}).join('')}
+function renderContracts(items){const box=$('contractsGrid');if(!items.length){box.innerHTML='<div class="empty">'+esc(t('noContracts'))+'</div>';return;}box.innerHTML=items.map(c=>{const fallbackUrls={'close-to-you-zanx':'assets/zanx-close-to-you.pdf'};const url=safeUrl(c.contractUrl)||fallbackUrls[c.id]||signatureUrl(c.id);const rawStatus=String(c.status||'').toLowerCase();const isPending=['pending','pending-signature'].includes(rawStatus);const status=(rawStatus==='signed'?t('signed'):isPending?t('pendingSignature'):(c.status||'—'))+(rawStatus==='signed'&&c.signature?.acceptedText?(c.labelSignature?' · SELLO FIRMADO':' · SELLO PENDIENTE'):'')+(!available(c)?' · DESACTIVADO':'');const actionLabel=isPending&&available(c)?t('signContract'):t('openContract');return `<article class="card"><div class="card-top"><span class="tag">${esc(kinds[c.type]?.[currentLang==='en'?1:0]||t('contract'))}</span><span class="tag">${esc(status)}</span></div><h3>${esc(c.title||c.id)}</h3><p class="mono">${esc(c.id)}</p><div class="card-actions">${url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(actionLabel)}</a>`:`<span class="disabled">${esc(t('noFile'))}</span>`}</div></article>`}).join('')}
 
 /* ===== ADMIN WEBSITE RELEASE MANAGER ===== */
 let cachedPublicArtists=[];
@@ -891,10 +917,11 @@ const PORTAL_PAGES_BASE='https://lowcutrecords.github.io/LOWCUT-Records-Portal/'
 let contractPdfFiles=[];
 let contractDraftId='',contractSourceId='';
 const contractCreateBtn=$('contractCreateBtn'),contractModifyBtn=$('contractModifyBtn'),contractListPanel=$('contractListPanel'),contractFormPanel=$('contractFormPanel'),contractAdminList=$('contractAdminList'),contractAdminForm=$('contractAdminForm'),contractSaveBtn=$('contractSaveBtn'),contractDeleteBtn=$('contractDeleteBtn'),contractFormStatus=$('contractFormStatus');
-function contractIdFromValues(title,artistId){return releaseIdFromTitle((title||'')+(artistId||''))}
+const agreementEditor=createAgreementEditor(contractAdminForm);
+function contractIdFromValues(){return contractDraftId||(contractDraftId=crypto.randomUUID());}
 function populateContractArtists(selected=''){
-  const sel=$('contractArtist');if(!sel)return;const rows=cachedAdminUsers.filter(u=>u.role==='artist'&&(!u.archiveOnly||u.artistId===selected)).sort((a,b)=>String(a.name||a.artistId||'').localeCompare(String(b.name||b.artistId||'')));
-  sel.innerHTML='<option value="">Nuevo artista por email</option>'+rows.map(u=>`<option value="${esc(u.artistId||'')}" data-uid="${esc(u.id||u.uid||'')}">${esc(u.name||u.artistId||u.email||'ARTISTA')}</option>`).join('');
+  const sel=$('contractArtist');if(!sel)return;const partner=$('contractType').value==='partner_agreement';const rows=cachedAdminUsers.filter(u=>u.role===recipientRole($('contractType').value)&&((!u.archiveOnly&&u.active===true)||u.artistId===selected)).sort((a,b)=>String(a.name||a.artistId||'').localeCompare(String(b.name||b.artistId||'')));
+  sel.innerHTML='<option value="">'+(partner?'Nuevo partner':'Nuevo artista')+' por email</option>'+rows.map(u=>`<option value="${esc(u.artistId||'')}" data-uid="${esc(u.id||u.uid||'')}">${esc(u.name||u.artistId||u.email||'ARTISTA')}</option>`).join('');
   if(selected)sel.value=selected;
 }
 function contractPdfUsage(url){return cachedContracts.filter(c=>String(c.contractUrl||'')===String(url||'')).map(c=>c.title||c.id)}
@@ -909,29 +936,24 @@ function renderContractPdfs(){
 }
 function renderContractAdminList(){
   if(!contractAdminList)return;if(!cachedContracts.length){contractAdminList.innerHTML='<div class="web-empty">Todavía no hay contratos en Firestore.</div>';return;}
-  contractAdminList.innerHTML=cachedContracts.map((c,i)=>`<article class="contract-admin-item"><div class="mini">${esc(c.status==='signed'?'FIRMADO':'PENDIENTE')} · ${available(c)?'HABILITADO':'DESACTIVADO'}</div><h3>${esc(c.title||c.id)}</h3><p>${esc(Array.isArray(c.artistIds)?c.artistIds.join(' / '):(c.artistId||'—'))}<br>${esc(c.signedAt||c.signatureDate||'')}<br>${esc(c.invitationEmail||'')}${c.signature?.acceptedText?'<br>'+esc(c.labelSignature?'SELLO: FIRMADO':'SELLO: PENDIENTE'):''}</p><button class="web-btn alt" type="button" data-contract-edit="${i}">EDITAR</button><a class="web-btn alt" href="${esc(safeUrl(c.contractUrl)||signatureUrl(c.id))}" target="_blank" rel="noopener">${c.status==='signed'&&c.signature?.acceptedText&&!c.labelSignature?'FIRMAR POR EL SELLO':'ABRIR PÁGINA'}</a></article>`).join('');
+  contractAdminList.innerHTML=cachedContracts.map((c,i)=>`<article class="contract-admin-item"><div class="mini">${esc(kinds[c.type]?.[1]||'CONTRATO')} · ${esc(c.status==='signed'?'FIRMADO':'PENDIENTE')} · ${available(c)?'HABILITADO':'DESACTIVADO'}</div><h3>${esc(c.title||c.id)}</h3><p>${esc(Array.isArray(c.artistIds)?c.artistIds.join(' / '):(c.artistId||'—'))}<br>${esc(c.signedAt||c.signatureDate||'')}<br>${esc(c.invitationEmail||'')}${c.signature?.acceptedText?'<br>'+esc(c.labelSignature?'SELLO: FIRMADO':'SELLO: PENDIENTE'):''}</p><button class="web-btn alt" type="button" data-contract-edit="${i}">EDITAR</button><a class="web-btn alt" href="${esc(safeUrl(c.contractUrl)||signatureUrl(c.id))}" target="_blank" rel="noopener">${c.status==='signed'&&c.signature?.acceptedText&&!c.labelSignature?'FIRMAR POR EL SELLO':'ABRIR PÁGINA'}</a></article>`).join('');
   contractAdminList.querySelectorAll('[data-contract-edit]').forEach(b=>b.addEventListener('click',()=>openContractEditor(cachedContracts[Number(b.dataset.contractEdit)])));
 }
 function resetContractForm(){
   $('contractType').querySelectorAll('[data-legacy]').forEach(el=>el.remove());
-  contractDraftId='';contractSourceId='';$('contractVersionBtn').classList.add('hidden');contractAdminForm.reset();$('contractOriginalId').value='';$('contractId').value='';$('contractType').value='release_contract';updateContractTypeHelp();$('contractStatus').value='pending';$('contractActive').value='true';$('contractFormMode').textContent='NUEVO CONTRATO';contractDeleteBtn.textContent='ELIMINAR CONTRATO';contractDeleteBtn.classList.add('hidden');contractFormStatus.textContent='';contractFormStatus.className='web-status';populateContractArtists();if(contractPdfFiles.length)renderContractPdfs();
+  contractDraftId='';contractSourceId='';$('contractVersionBtn').classList.add('hidden');contractAdminForm.reset();$('contractOriginalId').value='';$('contractId').value='';$('contractType').value='release_contract';$('contractStatus').value='pending';$('contractActive').value='true';$('contractFormMode').textContent='NUEVO CONTRATO';contractDeleteBtn.textContent='ELIMINAR CONTRATO';contractDeleteBtn.classList.add('hidden');contractFormStatus.textContent='';contractFormStatus.className='web-status';populateContractArtists();agreementEditor.configure();updateContractAutoId();if(contractPdfFiles.length)renderContractPdfs();
 }
-function updateContractTypeHelp(){
-  const band=$('contractType').value==='band_agreement';
-  $('contractTypeHelp').textContent=band?'Pide integrantes, representante y autorización. No exige datos de canciones. Completá ambos idiomas del acuerdo.':'Pide los datos de un lanzamiento. Ambos textos vacíos usan el contrato original.';
-  $('contractPageEs').required=band;$('contractPageEn').required=band;
-}
-$('contractType').addEventListener('change',updateContractTypeHelp);
+$('contractType').addEventListener('change',()=>{if(agreementEditor.change()){populateContractArtists();agreementEditor.assigned();updateContractAutoId();}});
 function openContractCreator(){resetContractForm();contractListPanel.classList.add('hidden');contractFormPanel.classList.remove('hidden');contractFormPanel.scrollIntoView({behavior:'smooth',block:'start'});}
 function openContractEditor(c){
-  resetContractForm();$('contractVersionBtn').classList.remove('hidden');$('contractOriginalId').value=c.legacyPlaceholder?'':c.id;if(c.legacyPlaceholder)contractDraftId=c.id;$('contractTitle').value=c.title||'';const aid=Array.isArray(c.artistIds)?c.artistIds[0]:(c.artistId||'');populateContractArtists(aid);$('contractId').value=c.id;$('contractInviteEmail').value=c.invitationEmail||'';$('contractActive').value=available(c)?'true':'false';$('contractPageEs').value=c.pageContent?.es||'';$('contractPageEn').value=c.pageContent?.en||'';$('contractStatus').value=['signed','pending'].includes(String(c.status||'').toLowerCase())?String(c.status).toLowerCase():(String(c.status||'').toLowerCase()==='pending-signature'?'pending':'pending');$('contractSignedAt').value=(c.signedAt||c.signatureDate||'').match(/^\d{4}-\d{2}-\d{2}$/)?(c.signedAt||c.signatureDate):'';if(c.type&&!['release_contract','band_agreement'].includes(c.type)){const legacy=document.createElement('option');legacy.value=c.type;legacy.textContent='TIPO EXISTENTE · '+c.type;legacy.dataset.legacy='true';$('contractType').append(legacy);}
-  $('contractType').value=c.type||'release_contract';updateContractTypeHelp();$('contractUrl').value=c.contractUrl||'';$('contractFormMode').textContent='EDITAR / '+(c.title||c.id);contractDeleteBtn.classList.toggle('hidden',c.status==='signed'&&!disposableTestContract(c));contractDeleteBtn.textContent=disposableTestContract(c)?'ELIMINAR CONTRATO DE PRUEBA':'ELIMINAR CONTRATO';contractListPanel.classList.add('hidden');contractFormPanel.classList.remove('hidden');if(contractPdfFiles.length)renderContractPdfs();contractFormPanel.scrollIntoView({behavior:'smooth',block:'start'});
+  resetContractForm();$('contractVersionBtn').classList.remove('hidden');$('contractOriginalId').value=c.legacyPlaceholder?'':c.id;if(c.legacyPlaceholder)contractDraftId=c.id;$('contractTitle').value=c.title||'';const aid=Array.isArray(c.artistIds)?c.artistIds[0]:(c.artistId||'');$('contractId').value=c.id;$('contractInviteEmail').value=c.invitationEmail||'';$('contractActive').value=available(c)?'true':'false';$('contractPageEs').value=c.pageContent?.es||'';$('contractPageEn').value=c.pageContent?.en||'';$('contractStatus').value=['signed','pending'].includes(String(c.status||'').toLowerCase())?String(c.status).toLowerCase():(String(c.status||'').toLowerCase()==='pending-signature'?'pending':'pending');$('contractSignedAt').value=(c.signedAt||c.signatureDate||'').match(/^\d{4}-\d{2}-\d{2}$/)?(c.signedAt||c.signatureDate):'';if(c.type&&!Object.hasOwn(kinds,c.type)){const legacy=document.createElement('option');legacy.value=c.type;legacy.textContent='TIPO EXISTENTE · '+c.type;legacy.dataset.legacy='true';$('contractType').append(legacy);}
+  $('contractType').value=c.type||'release_contract';populateContractArtists(aid);agreementEditor.configure(c);$('contractUrl').value=c.contractUrl||'';$('contractFormMode').textContent='EDITAR / '+(c.title||c.id);contractDeleteBtn.classList.toggle('hidden',c.status==='signed'&&!disposableTestContract(c));contractDeleteBtn.textContent=disposableTestContract(c)?'ELIMINAR CONTRATO DE PRUEBA':'ELIMINAR CONTRATO';contractListPanel.classList.add('hidden');contractFormPanel.classList.remove('hidden');if(contractPdfFiles.length)renderContractPdfs();contractFormPanel.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function updateContractAutoId(){if(!$('contractOriginalId').value)$('contractId').value=contractDraftId||contractIdFromValues($('contractTitle').value,$('contractArtist').value||$('contractInviteEmail').value)}
 $('contractInviteEmail').addEventListener('input',updateContractAutoId);
 $('contractVersionBtn').addEventListener('click',()=>{
   const source=$('contractOriginalId').value;if(!source)return;
-  contractSourceId=source;contractDraftId=source+'v'+Date.now();$('contractOriginalId').value='';$('contractId').value=contractDraftId;
+  contractSourceId=source;contractDraftId=crypto.randomUUID();agreementEditor.configure(cachedContracts.find(c=>c.id===source),true);agreementEditor.assigned();$('contractOriginalId').value='';$('contractId').value=contractDraftId;
   $('contractStatus').value='pending';$('contractSignedAt').value='';$('contractActive').value='true';$('contractUrl').value=signatureUrl(contractDraftId);
   contractDeleteBtn.classList.add('hidden');$('contractVersionBtn').classList.add('hidden');$('contractFormMode').textContent='NUEVA VERSIÓN / '+$('contractTitle').value;
   contractFormStatus.textContent='Editá el nuevo texto y guardá. El contrato anterior se conserva.';
@@ -939,7 +961,7 @@ $('contractVersionBtn').addEventListener('click',()=>{
 contractCreateBtn?.addEventListener('click',openContractCreator);
 contractModifyBtn?.addEventListener('click',()=>{contractFormPanel.classList.add('hidden');contractListPanel.classList.remove('hidden');renderContractAdminList();contractListPanel.scrollIntoView({behavior:'smooth',block:'start'});});
 $('contractCancelBtn')?.addEventListener('click',()=>{contractFormPanel.classList.add('hidden');contractListPanel.classList.add('hidden')});
-$('contractTitle')?.addEventListener('input',updateContractAutoId);$('contractArtist')?.addEventListener('change',updateContractAutoId);$('refreshContractPdfs')?.addEventListener('click',async()=>{try{await loadContractPdfs()}catch(err){$('contractPdfLibrary').innerHTML=`<div class="media-error">${esc(err?.message||err)}</div>`}});
+$('contractTitle')?.addEventListener('input',updateContractAutoId);$('contractArtist')?.addEventListener('change',()=>{agreementEditor.assigned();updateContractAutoId();});$('refreshContractPdfs')?.addEventListener('click',async()=>{try{await loadContractPdfs()}catch(err){$('contractPdfLibrary').innerHTML=`<div class="media-error">${esc(err?.message||err)}</div>`}});
 contractAdminForm?.addEventListener('submit',async e=>{
   e.preventDefault();if(currentProfile?.role!=='admin')return;contractSaveBtn.disabled=true;contractFormStatus.textContent='GUARDANDO...';contractFormStatus.className='web-status';
   try{
@@ -947,21 +969,31 @@ contractAdminForm?.addEventListener('submit',async e=>{
     const title=$('contractTitle').value.trim(),artistId=$('contractArtist').value.trim();
     const targetId=originalId||contractDraftId||contractIdFromValues(title,artistId||$('contractInviteEmail').value);
     if(!targetId)throw new Error('No se pudo generar el ID.');
-    const user=cachedAdminUsers.find(u=>u.role==='artist'&&!u.archiveOnly&&String(u.artistId||'')===artistId);
+    const user=artistId&&cachedAdminUsers.find(u=>u.role===recipientRole($('contractType').value)&&u.active===true&&!u.archiveOnly&&u.id===$('contractArtist').selectedOptions[0]?.dataset.uid&&String(u.artistId||'')===artistId);
+    const terms=agreementEditor.terms();
+    if(terms&&!artistId&&$('contractInviteEmail').value&&cachedAdminUsers.some(u=>u.email?.toLowerCase()===$('contractInviteEmail').value.trim().toLowerCase()&&u.role!==recipientRole($('contractType').value)))throw Error('El correo pertenece a otro tipo de cuenta. Elegí un perfil compatible.');
     await runTransaction(db,async tx=>{
       const ref=doc(db,'contracts',targetId),snap=await tx.get(ref);
       if(!originalId&&snap.exists())throw new Error('Ese contrato ya existe. Abrilo desde Modificar o usá otro título.');
       if(originalId&&!snap.exists())throw new Error('El contrato fue eliminado. Actualizá el portal.');
       const previous=snap.exists()?snap.data():{};
-      const data=buildContract(previous,{title,artistId,uid:user?.id||user?.uid||'',invitationEmail:$('contractInviteEmail').value,
+      if(originalId&&(previous.pageRevision||1)!==agreementEditor.revision())throw Error('Otra persona editó el contrato. Volvé a abrirlo.');
+      if(previous.status==='signed'){
+        if($('contractStatus').value!=='signed')throw Error('El documento ya se firmó. Volvé a abrirlo.');
+        tx.update(ref,{active:$('contractActive').value==='true',updatedAt:serverTimestamp()});return;
+      }
+      if(terms&&previous.templateVersion&&previous.artistId&&(!user||!previous.authorizedUids?.includes(user.id)))throw Error('El perfil cambió o está archivado. Revisá la invitación.');
+      const data=buildContract(previous,{title,artistId,uid:user?.id||user?.uid||'',role:user?.role,terms,invitationEmail:terms&&user?'':$('contractInviteEmail').value,
         active:$('contractActive').value==='true',status:$('contractStatus').value,signedAt:$('contractSignedAt').value,
         type:$('contractType').value.trim(),contractUrl:$('contractUrl').value,pageEs:$('contractPageEs').value,pageEn:$('contractPageEn').value},targetId);
       if(!originalId&&contractSourceId)data.sourceContractId=contractSourceId;
-      data.updatedAt=serverTimestamp();if(!snap.exists())data.createdAt=serverTimestamp();tx.set(ref,data,{merge:true});
+      data.updatedAt=serverTimestamp();if(!snap.exists())data.createdAt=serverTimestamp();tx.set(ref,data);
     });
     cachedContracts=await loadCollection('contracts',currentProfile);renderContractAdminList();renderDashboard(currentProfile,cachedReleases,cachedContracts);
     $('contractOriginalId').value=targetId;$('contractId').value=targetId;$('contractUrl').value=cachedContracts.find(c=>c.id===targetId)?.contractUrl||signatureUrl(targetId);
-    $('contractFormMode').textContent='EDITAR / '+title;contractDeleteBtn.classList.remove('hidden');contractFormStatus.textContent='CONTRATO GUARDADO';contractFormStatus.className='web-status ok';
+    const saved=cachedContracts.find(c=>c.id===targetId);
+    if(saved)openContractEditor(saved);
+    contractFormStatus.textContent='CONTRATO GUARDADO · ';const link=document.createElement('a');link.textContent='Abrir enlace privado';link.href=safeUrl(saved?.contractUrl)||signatureUrl(targetId);link.target='_blank';link.rel='noopener noreferrer';contractFormStatus.append(link);contractFormStatus.className='web-status ok';
   }
   catch(err){console.error(err);contractFormStatus.textContent='ERROR: '+(err?.message||err);contractFormStatus.className='web-status err';}
   finally{contractSaveBtn.disabled=false;}
@@ -1009,7 +1041,3 @@ const portalShell=mountPortalShell(dashboardView,()=>currentProfile);
 </script>
 </body>
 </html>
-
-
-
-

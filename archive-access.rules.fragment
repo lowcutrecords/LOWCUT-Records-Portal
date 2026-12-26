@@ -1,9 +1,9 @@
 // Integrate alongside contract-profile.rules.fragment. Replace the old matches,
 // do not stack overlapping grants. Other collections are outside this fragment.
 match /releases/{releaseId} {
-  allow get: if contractAdmin() || (contractAuthorized() && (!archiveOnly()
+  allow get: if contractAdmin() || (contractAuthorized() && myProfile().data.role=='artist' && (!archiveOnly()
     || releaseId in myProfile().data.get('archiveReleaseIds', [])));
-  allow list: if contractAdmin() || (contractAuthorized() && !archiveOnly());
+  allow list: if contractAdmin() || (contractAuthorized() && myProfile().data.role=='artist' && !archiveOnly());
   allow create, update, delete: if contractAdmin();
 }
 function validPortalLog(d) {

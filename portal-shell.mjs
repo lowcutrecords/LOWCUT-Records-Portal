@@ -9,7 +9,7 @@ export function mountPortalShell(root,profile){
   let selected='overview';
   const nodes=()=>definitions.map(([key,label,selector])=>[key,label,[...root.querySelectorAll(selector),...(key==='releases'?[root.querySelector('[data-inspector="releasesGrid"]')]:key==='contracts'?[root.querySelector('[data-inspector="contractsGrid"]')]:[])].filter(Boolean)]);
   function refresh(){
-    const admin=profile()?.role==='admin';const options=definitions.filter(([k])=>admin||['overview','releases','contracts'].includes(k));
+    const admin=profile()?.role==='admin';const options=definitions.filter(([k])=>admin||['overview','contracts'].includes(k)||(k==='releases'&&profile()?.role!=='partner'));
     for(const details of root.querySelectorAll('.portal-inspector')){if(!admin)details.open=true;details.querySelector('summary').hidden=!admin;}
     if(!options.some(([k])=>k===selected))selected='overview';
     nav.innerHTML=options.map(([k,label])=>`<button type="button" data-pane="${k}" aria-pressed="${k===selected}">${label}</button>`).join('');

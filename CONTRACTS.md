@@ -1,27 +1,21 @@
-# Gestión de contratos individuales
+# Plantillas del portal y firma electrónica
 
-## Tipos de contrato
+En **Contratos → Crear contrato**, elegí una plantilla, asigná una cuenta compatible o su correo y completá las condiciones particulares. La vista previa combina esas condiciones con cada texto. Verificá los dos idiomas, la identificación de las partes y las facultades de representación antes de compartir el enlace privado. La ficha permite editar borradores. Los acuerdos firmados requieren una nueva versión.
 
-- **Por lanzamiento** (`release_contract`, también el comportamiento de registros antiguos sin tipo): conserva formulario, anexo y validación de fecha de publicación a 14 días.
-- **Acuerdo de banda / exclusividad** (`band_agreement`): requiere texto completo ES/EN; pide nombre legal del firmante, carácter de integrante o representante, correo y una lista variable de integrantes por nombre. No pide canción, productores, género ni fecha de lanzamiento. Los porcentajes y vigencia se definen en el texto, sin valores de Lack insertados automáticamente.
-- Se admite autorización firmada en PDF de hasta 150 KiB, obligatoria cuando se representa a otras personas. Se conserva en el mismo documento privado del contrato, con los mismos permisos de acceso, sin crear URLs públicas. El aviso de email no envía el PDF ni la lista de integrantes.
-- Los integrantes se guardan por nombre, uno por línea, en `releaseData.band_members`. El visor lee los nombres de anexos antiguos sin volver a pedir ni reenviar los números de documento. Rige un límite general de 40.000 caracteres. Los campos y el PDF también pueden guardarse como borrador; la declaración de autorización debe confirmarse personalmente al firmar.
-- El PDF es evidencia aportada por el firmante. Su carga no comprueba por sí misma la autenticidad de las firmas ni las facultades del representante: el sello debe revisar la autorización antes de aceptar.
-- Cambiar el tipo de un pendiente aumenta su revisión y limpia datos de borrador incompatibles. Un contrato firmado conserva su tipo, texto, integrantes, PDF y firmas; requiere nueva versión para cambios.
+- **Artist Release Agreement** (`release_contract`). Distribución por lanzamiento con licencia de seis años desde la salida y 50 % del neto por parte. El formulario distingue un single de un EP o álbum. El lanzamiento requiere catorce días de anticipación.
+- **Exclusive Artist Agreement** (`exclusive_artist`). Exclusividad de distribución digital para grabaciones y alias expresamente incluidos. Se completan las fechas, las excepciones, la licencia, las entregas, la liquidación y las condiciones de salida.
+- **Exclusive Band Agreement** (`band_agreement`). Mismas decisiones económicas para el proyecto colectivo. Se identifican integrantes y se requiere respaldo firmado cuando se representa a terceros. Los proyectos solistas quedan fuera.
+- **Partner Agreement** (`partner_agreement`). Vínculo gratuito con preaviso de 15 días por defecto. La campaña opcional separa difusión, acceso a inéditos, descarga y emisión. Un gasto común exige partner de Argentina, presupuesto identificado y constancia del correo previo de ambas partes. No comprometer gastos hasta contar con las dos firmas.
 
-### Activación del nuevo tipo
+Los acuerdos nuevos guardan `templateVersion: 1`, condiciones en `terms`, cláusulas en `bodyContent` y el texto completo en ambos idiomas en `pageContent`. La persona invitada acepta la revisión mostrada. El sello comprueba la representación y firma por separado. Los permisos de archivo se acuerdan en el anexo. El formulario no cambia permisos de Google Drive ni publica material.
 
-Las reglas del repositorio son fragmentos para revisar y probar antes de integrar. GitHub Pages no publica permisos de Firebase. No habilitar nuevas firmas de banda hasta que Firestore admita el anexo sin DNI. Una denegación de permisos requiere revisar las reglas, nunca completar identificadores ficticios.
+## Perfiles y privacidad
 
-Implementación coordinada con `lowcutrecords/LOWCUT-Contratos-Template`.
+Cada cuenta nueva requiere una invitación y correo verificado. Las cuentas de partner usan `role: partner` y su UID como referencia interna en `artistId`. No crean un perfil artístico y carecen de acceso a lanzamientos privados. La lista de colaboradores de la web pública es independiente. Un artista y un partner usan cuentas compatibles con su rol.
 
-- Cada contrato tiene ID, enlace, artista o email invitado, estado (`pending`/`signed`) y disponibilidad (`active`) propios. Los documentos anteriores sin `active` se consideran habilitados.
-- El editor permite modificar los pendientes, su URL y el texto completo ES/EN. Si ambos textos están vacíos, la página usa el texto original del template. Si se personaliza, completar ambos idiomas; las tarjetas de porcentajes del template se ocultan para no contradecir el texto personalizado.
-- Los cambios de título conservan el ID y el enlace. Se rechaza sobrescribir accidentalmente un ID existente. Las escrituras transaccionales evitan editar un contrato que fue firmado mientras el admin tenía abierto el formulario.
-- Los estados se actualizan en vivo. El artista y el admin abren la misma página; los firmados muestran la copia aceptada. Los contratos de otros artistas no se listan para el usuario.
-- El admin puede desactivar un firmado, pero conserva sus datos y firma. «Crear nueva versión» crea otro contrato pendiente sin alterar el anterior.
-- Los campos `status`, `artistId`, `artistIds`, `authorizedUids` y los IDs existentes se mantienen para la compatibilidad con el portal y el bot.
-- El PDF automático se deja para una etapa futura; esta versión no necesita desplegar Cloud Functions.
+Los contratos identifican a las personas que contratan bajo la denominación del sello. La representación y la mayoría de edad se revisan antes de la aceptación del sello. Los PDF de autorización, de hasta 150 KiB, se conservan dentro del documento privado, sin enviar el archivo en avisos. No se solicitan números ni fotos de DNI. El formulario ofrece una copia descargable de las nuevas versiones aceptadas. Los acuerdos históricos y enlaces de PDF se conservan.
+
+Los permisos del servicio de firma y del portal se publican en Firebase por separado. Los dos fragmentos del repositorio se integran con las reglas del proyecto y se prueban con datos ficticios antes de usarlos. El portal y la página de firma se actualizan desde sus respectivos repositorios.
 
 ## Aplicar las reglas
 
@@ -29,7 +23,7 @@ Comparar las reglas publicadas con los dos fragmentos. Conservar `myProfile()` y
 
 ### Archivo de artistas
 
-En el resumen de administración, abrir **Acceso de artistas · Solo lectura**, seleccionar la cuenta y revisar los totales antes de confirmar. El perfil debe quedar activo y conservar su rol. El sistema usa `archiveOnly` y congela los identificadores de contratos y lanzamientos anteriores en `archiveContractIds` y `archiveReleaseIds`. Siempre se exige la asignación actual al documento. Aplicar el modo al terminar la relación y revisar la selección. La misma sección permite restaurar el acceso. El cierre de cuenta se tramita aparte. Los PDF históricos alojados en sitios públicos conservan la visibilidad de su servidor de origen. No añadir documentación privada a repositorios públicos.
+En el resumen de administración, abrir **Acceso de artistas y partners · Solo lectura**, seleccionar la cuenta y revisar los totales antes de confirmar. El perfil debe quedar activo y conservar su rol. El sistema usa `archiveOnly` y congela los identificadores de contratos y lanzamientos anteriores en `archiveContractIds` y `archiveReleaseIds`. Siempre se exige la asignación actual al documento. Aplicar el modo al terminar la relación y revisar la selección. La misma sección permite restaurar el acceso. El cierre de cuenta se tramita aparte. Los PDF históricos alojados en sitios públicos conservan la visibilidad de su servidor de origen. No añadir documentación privada a repositorios públicos.
 
 ### Plazos de acceso
 
@@ -39,7 +33,7 @@ Cada nuevo registro de `loginLogs` lleva `createdAt` del servidor y `expiresAt` 
 
 La aceptación inicial se recuerda en el navegador. Cambiar `legalRevision` y el resumen del aviso solo ante novedades importantes. La notificación se cierra sin bloquear la consulta. Los avisos de contratos se mantienen en el repositorio de firma.
 
-El fragmento usa el esquema confirmado por el propietario: `users` con `active`, `artistId`, `email`, `name`, `role`; `artists` con `active`, `name`. Añade `registrationContractId` a nuevos usuarios para comprobar la invitación. Los registros se crean con rol de artista, con email verificado y con el perfil artístico en la misma operación atómica. No hay migraciones de datos de producción incluidas.
+El fragmento usa el esquema confirmado por el propietario: `users` con `active`, `artistId`, `email`, `name`, `role`; `artists` con `active`, `name`. Añade `registrationContractId` a nuevos usuarios para comprobar la invitación. En los registros de artista se crea el perfil artístico en la misma operación atómica. Para los partners solo se registran la cuenta y la asignación. No hay migraciones de datos de producción incluidas.
 
 Publicar de forma coordinada el portal y el template. Un enlace antiguo a otro repositorio o PDF se conserva; para usar este flujo debe apuntar al template con `?contract=ID`. Para contratos nuevos, dejar vacía la URL y se generará automáticamente.
 
@@ -50,4 +44,3 @@ Requiere Node 22 y Java para el emulador. Ejecutar `npm install`, luego `npm tes
 Las pruebas comprueban invitaciones verificadas, registro atómico y asignación, lectura por usuario, estado pendiente, firma, revisión del texto, bloqueo por desactivación, rechazo de escalada de permisos y conservación de firmados. La configuración `firebase.tests.json` es exclusivamente local; no usarla para desplegar reglas.
 
 El enlace de GitHub Pages para contratos redirige al dominio configurado por el repositorio de firma.
-

@@ -1,3 +1,13 @@
+// New private contracts use templateVersion 1, bilingual pageContent, terms and one invitee.
+// users: active, role, name, email, artistId (partner UID for partners). No partner artist document.
+// Only signers can add their own signature and annex. Approved terms and signatures are immutable.
+function mediaContract(c){return c.get('type','')=='partner_agreement';}
+function signingRole(c){return mediaContract(c)?'partner':'artist';}
+function newTemplate(c){return c.get('templateVersion',0)==1;}
+function accountAllowed(c,p){
+  return p.active==true && p.role==signingRole(c) && !p.get('archiveOnly',false)
+    && (mediaContract(c)?p.artistId==request.auth.uid:getAfter(/databases/$(database)/documents/artists/$(p.artistId)).data.active==true);
+}
 function contractActiveUser(){return request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && myProfile().data.active == true;}
 function contractAdmin(){return contractActiveUser() && myProfile().data.role == 'admin';}
 function contractAuthorized(){return contractActiveUser() && request.auth.uid in resource.data.get('authorizedUids',[]);}
@@ -14,7 +24,9 @@ function contractPending(c) { return c.status in ['pending','pending-signature']
 function verifiedInvite(c) {
   return request.auth != null && request.auth.token.email_verified == true
     && (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) || (myProfile().data.active == true && !archiveOnly()))
-    && c.get('invitationEmail','') == request.auth.token.email;
+    && c.get('invitationEmail','') != '' && c.get('invitationEmail','').lower() == request.auth.token.email.lower()
+    && (!newTemplate(c) || (openInvitation(c) && c.get('authorizedUids',[]).size()==0
+      && (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) || myProfile().data.role==signingRole(c))));
 }
 function openInvitation(c) { return c.get('active',true) == true && contractPending(c); }
 function validProfileName(n) { return n is string && n.size() > 0 && n.size() <= 150; }
@@ -22,19 +34,19 @@ function registrationValid(uid) {
   let p = request.resource.data;
   let c = get(/databases/$(database)/documents/contracts/$(p.registrationContractId)).data;
   let artistId = c.get('artistId','') == '' ? uid : c.artistId;
-  let artist = getAfter(/databases/$(database)/documents/artists/$(artistId)).data;
+  let artist = mediaContract(c)?{}:getAfter(/databases/$(database)/documents/artists/$(artistId)).data;
   return request.auth != null && request.auth.uid == uid && verifiedInvite(c) && openInvitation(c)
     && p.keys().hasOnly(['active','artistId','email','name','role','registrationContractId'])
     && p.keys().hasAll(['active','artistId','email','name','role','registrationContractId'])
-    && p.role == 'artist' && p.active == true && p.artistId == artistId
+    && p.role == signingRole(c) && p.active == true && p.artistId == artistId
     && p.email == request.auth.token.email && validProfileName(p.name)
-    && artist.active == true && artist.name == p.name;
+    && (mediaContract(c)?(newTemplate(c) && p.artistId == uid):(artist.active == true && artist.name == p.name));
 }
 match /users/{uid} {
   allow read: if request.auth != null && request.auth.uid == uid || contractAdmin();
   allow create: if contractAdmin() || registrationValid(uid);
   allow update: if contractAdmin() || (contractActiveUser() && request.auth.uid == uid
-    && !archiveOnly() && resource.data.role == 'artist'
+    && !archiveOnly() && resource.data.role in ['artist','partner']
     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
     && validProfileName(request.resource.data.name));
   allow delete: if contractAdmin();
@@ -45,7 +57,7 @@ function ownArtistAfter(artistId) {
     && p.active == true && p.role == 'artist' && !p.get('archiveOnly',false) && p.artistId == artistId;
 }
 match /artists/{artistId} {
-  allow read: if contractAdmin() || (contractActiveUser() && myProfile().data.artistId == artistId);
+  allow read: if contractAdmin() || (contractActiveUser() && myProfile().data.role=='artist' && myProfile().data.artistId == artistId);
   allow create: if contractAdmin() || (ownArtistAfter(artistId)
     && request.resource.data.keys().hasOnly(['active','name'])
     && request.resource.data.active == true && validProfileName(request.resource.data.name));
@@ -65,8 +77,9 @@ function artistReleaseDateValid(value){
 // Band data stays in the same private contract document. Members are encoded as
 // one name per line. Do not collect national identity numbers.
 // Authorization is a PDF (base64, at most 150 KiB), never a public file URL.
-function validBandData(r) {
-  return r.keys().hasOnly(['legal_name','artist_name','email','representative_role','band_members','authority_file_name','authority_file_data','authority_confirm','rights_confirm','third_party_confirm','fraud_confirm','contract_accept','electronic_signature','signature_date','signature_confirm'])
+function validBandData(c,r) {
+  return (newTemplate(c) || !r.keys().hasAny(['country_confirm','adult_confirm','domicile']))
+    && r.keys().hasOnly(['country_confirm','adult_confirm','domicile','legal_name','artist_name','email','representative_role','band_members','authority_file_name','authority_file_data','authority_confirm','rights_confirm','third_party_confirm','fraud_confirm','contract_accept','electronic_signature','signature_date','signature_confirm'])
     && validProfileName(r.artist_name)
     && r.email is string && r.email.size() > 0 && r.email.size() <= 254
     && r.representative_role in ['member','representative']
@@ -79,9 +92,70 @@ function validBandData(r) {
     && ((r.authority_file_data == '' && r.authority_file_name == '' && r.representative_role == 'member' && r.band_members.split('\n').size() == 1)
       || (r.authority_file_name.size() > 0 && r.authority_file_data.matches('^JVBERi0[A-Za-z0-9+/=]*$')));
 }
+function filled(v,n){return v is string && v.size()>0 && v.size()<=n && v.matches('(?s).*[^[:space:]].*');}
+function validOffer(c){
+  return newTemplate(c) && c.type in ['release_contract','exclusive_artist','band_agreement','partner_agreement']
+    && c.pageRevision is int && c.pageRevision>0 && c.active is bool
+    && c.pageContent is map && filled(c.pageContent.es,40000) && filled(c.pageContent.en,40000)
+    && c.terms is map && filled(c.terms.labelName,150) && filled(c.terms.labelCapacity,2000) && filled(c.terms.labelAddress,300)
+    && (!(c.type in ['exclusive_artist','band_agreement']) || (
+      filled(c.terms.from,10) && filled(c.terms.until,10) && c.terms.until>c.terms.from
+      && filled(c.terms.works,2000) && filled(c.terms.scope,2000) && filled(c.terms.license,2000)
+      && filled(c.terms.deliveries,2000) && filled(c.terms.termination,2000)
+      && filled(c.terms.deductions,2000) && filled(c.terms.exceptions,2000) && filled(c.terms.settlement,2000)
+      && float(c.terms.share)>=0 && float(c.terms.share)<=100))
+    && (!mediaContract(c) || validPartnerTerms(c.terms));
+}
+function validPartnerTerms(t){
+  return t.country in ['AR','other'] && int(t.notice)>0 && filled(t.from,10)
+    && (t.until=='' || t.until>t.from) && t.campaign in ['yes','no']
+    && (t.campaign=='no' ? !t.keys().hasAny(['budget','maximum','shared','download','broadcast','unreleased']) :
+      (filled(t.campaignName,300) && filled(t.window,300) && filled(t.assets,2000) && filled(t.actions,2000)
+      && filled(t.exclusive,2000) && filled(t.evidence,2000)
+      && t.download in ['yes','no'] && t.unreleased in ['yes','no'] && t.broadcast in ['yes','no']
+      && (t.download=='no'||filled(t.downloadScope,2000)) && (t.broadcast=='no'||filled(t.broadcastScope,2000))
+      && (t.unreleased=='no'||filled(t.permission,2000))
+      && (t.shared=='no' ? !t.keys().hasAny(['budget','maximum','labelShare','emailApproval']) :
+        (t.shared=='yes' && t.country=='AR' && filled(t.emailApproval,2000) && filled(t.budget,300)
+        && t.currency.matches('^[A-Z]{3}$') && float(t.maximum)>0 && float(t.labelShare)>=0 && float(t.labelShare)<=100))));
+}
+function validPending(c){
+  return validOffer(c) && c.status=='pending' && !c.keys().hasAny(['signature','signedBy','labelSignature','signedAtTimestamp','releaseData'])
+    && c.authorizedUids is list && c.artistIds is list
+    && (c.artistId=='' ? (c.artistIds==[] && c.authorizedUids==[] && filled(c.invitationEmail,254)) :
+      (c.artistIds==[c.artistId] && c.authorizedUids.size()==1 && validAssignee(c,c.authorizedUids[0])));
+}
+function validAssignee(c,uid){
+  let p=get(/databases/$(database)/documents/users/$(uid)).data;
+  return p.role==signingRole(c) && p.active==true && !p.get('archiveOnly',false) && p.artistId==c.artistId;
+}
+function validCapacity(c,r){
+  return r.capacity=='self'
+    ? !r.keys().hasAny(['party_name','capacity_basis','authority_file_name','authority_file_data'])
+    : ((r.capacity in ['agent','guardian'] || (mediaContract(c)&&r.capacity=='company'))
+      && filled(r.party_name,150) && filled(r.capacity_basis,500)
+      && filled(r.authority_file_name,160) && r.authority_file_data is string && r.authority_file_data.size()<=204800
+      && r.authority_file_data.matches('^JVBERi0[A-Za-z0-9+/=]*$'));
+}
+function newSubject(c,r){
+  let base=['legal_name','artist_name','email','domicile','capacity','party_name','capacity_basis','authority_file_name','authority_file_data','country_confirm','adult_confirm','rights_confirm','third_party_confirm','fraud_confirm','contract_accept','electronic_signature','signature_date','signature_confirm'];
+  return c.pageContent.es.size()>0 && c.pageContent.en.size()>0 && filled(r.artist_name,150) && filled(r.email,254)
+    && filled(r.domicile,300) && r.adult_confirm=='Sí' && r.country_confirm=='Sí'
+    && (c.type=='band_agreement'? validBandData(c,r) :
+      (validCapacity(c,r) && (c.type=='release_contract' ?
+        (r.keys().hasOnly(base.concat(['release_title','release_type','main_artists','featuring','producers','authors','release_date','genre','explicit','master_owner','credits','track_details']))
+        && r.release_title.size()>0 && r.main_artists.size()>0 && r.producers.size()>0 && r.authors.size()>0
+        && r.genre.size()>0 && r.master_owner.size()>0 && r.explicit in ['Sí','No']
+        && r.release_type in ['Single','EP','Álbum','Album']
+        && (r.release_type=='Single'||filled(r.track_details,18000)) && artistReleaseDateValid(r.release_date))
+        : r.keys().hasOnly(base))));
+}
 function signatureSubjectValid(c,r) {
+  return newTemplate(c)?newSubject(c,r):(!mediaContract(c) && c.get('type','')!='exclusive_artist' && legacySubject(c,r));
+}
+function legacySubject(c,r){
   return c.get('type','release_contract') == 'band_agreement'
-    ? (validBandData(r)
+    ? (validBandData(c,r)
       && c.pageContent.es is string && c.pageContent.es.size() > 0
       && c.pageContent.en is string && c.pageContent.en.size() > 0)
     : (!r.keys().hasAny(['representative_dni','band_members']) && r.release_date is string && artistReleaseDateValid(r.release_date));
@@ -89,30 +163,31 @@ function signatureSubjectValid(c,r) {
 function artistSignatureValid() {
   let c = resource.data;
   let d = request.resource.data;
+  let s=d.signature;
+  let r=d.releaseData;
   let p = myProfile().data;
   let uid = request.auth.uid;
-  return contractActiveUser() && !p.get('archiveOnly',false) && p.role == 'artist' && request.auth.token.email_verified == true
-    && openInvitation(c) && (contractAuthorized() || verifiedInvite(c))
+  return request.auth != null && accountAllowed(c,p) && request.auth.token.email_verified == true
+    && openInvitation(c) && (uid in c.get('authorizedUids',[]) ||
+      (c.get('invitationEmail','')!='' && c.invitationEmail.lower()==request.auth.token.email.lower()
+        && (!newTemplate(c)||c.get('authorizedUids',[]).size()==0)))
     && (c.get('artistId','') == '' || c.artistId == p.artistId)
-    && get(/databases/$(database)/documents/artists/$(p.artistId)).data.active == true
     && d.diff(c).affectedKeys().hasOnly(['status','artistId','artistIds','authorizedUids','signedAt','signedAtTimestamp','signedBy','signature','releaseData','updatedAt'])
     && d.status == 'signed' && d.signedBy == uid && d.artistId == p.artistId && d.artistIds == [p.artistId]
     && d.authorizedUids.toSet() == c.get('authorizedUids',[]).toSet().union([uid].toSet())
-    && d.signedAt is string && d.signedAt.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
     && d.signedAt == calendarKey(request.time-duration.value(3,'h'))
     && d.signedAtTimestamp == request.time && d.updatedAt == request.time
-    && d.signature.keys().hasOnly(['name','legalName','email','contactEmail','language','acceptedText','pageRevision'])
-    && validProfileName(d.signature.name) && d.signature.name == d.signature.legalName
-    && d.signature.email == request.auth.token.email && d.signature.language in ['es','en']
-    && d.signature.pageRevision == c.get('pageRevision',1)
-    && d.signature.acceptedText is string && d.signature.acceptedText.size() > 0 && d.signature.acceptedText.size() <= 100000
-    && (c.get('pageContent',{}).get(d.signature.language,'') == '' || d.signature.acceptedText == c.pageContent[d.signature.language])
-    && d.releaseData is map && d.releaseData.legal_name == d.signature.legalName
-    && d.releaseData.electronic_signature == d.signature.name
-    && d.releaseData.signature_date == d.signedAt && d.releaseData.email == d.signature.contactEmail
-    && signatureSubjectValid(c,d.releaseData)
-    && d.releaseData.rights_confirm == 'Sí' && d.releaseData.third_party_confirm == 'Sí' && d.releaseData.fraud_confirm == 'Sí'
-    && d.releaseData.contract_accept == 'Sí' && d.releaseData.signature_confirm == 'Sí';
+    && s.keys().hasOnly(['name','legalName','email','contactEmail','language','acceptedText','pageRevision'])
+    && validProfileName(s.name) && s.name == s.legalName
+    && s.email == request.auth.token.email && s.language in ['es','en']
+    && s.pageRevision == c.get('pageRevision',1)
+    && (c.get('pageContent',{}).get(s.language,'') != '' ? s.acceptedText==c.pageContent[s.language] : (s.acceptedText is string && s.acceptedText.size()>0 && s.acceptedText.size()<=100000))
+    && r is map && r.legal_name == s.legalName
+    && r.electronic_signature == s.name
+    && r.signature_date == d.signedAt && r.email == s.contactEmail
+    && signatureSubjectValid(c,r)
+    && r.rights_confirm == 'Sí' && r.third_party_confirm == 'Sí' && r.fraud_confirm == 'Sí'
+    && r.contract_accept == 'Sí' && r.signature_confirm == 'Sí';
 }
 function claimInvitationValid(){
   let c=resource.data;
@@ -120,10 +195,9 @@ function claimInvitationValid(){
   let uid=request.auth.uid;
   let p=getAfter(/databases/$(database)/documents/users/$(uid)).data;
   return request.auth != null && request.auth.token.email_verified == true
-    && openInvitation(c) && (verifiedInvite(c)||contractAuthorized())
-    && p.active == true && p.role == 'artist' && !p.get('archiveOnly',false)
+    && openInvitation(c) && (uid in c.get('authorizedUids',[]) || verifiedInvite(c))
+    && accountAllowed(c,p)
     && (c.get('artistId','') == '' || c.artistId == p.artistId)
-    && getAfter(/databases/$(database)/documents/artists/$(p.artistId)).data.active == true
     && d.diff(c).affectedKeys().hasOnly(['artistId','artistIds','authorizedUids','updatedAt'])
     && d.artistId == p.artistId && d.artistIds == [p.artistId]
     && d.authorizedUids.toSet() == c.get('authorizedUids',[]).toSet().union([uid].toSet())
@@ -141,6 +215,7 @@ function labelCountersignValid(){
     && d.diff(c).affectedKeys().hasOnly(['labelSignature','updatedAt'])
     && s.keys().hasOnly(['name','uid','email','statement','signedAtTimestamp'])
     && s.keys().hasAll(['name','uid','email','statement','signedAtTimestamp'])
+    && (!newTemplate(c)||s.name==c.terms.labelName)
     && validProfileName(s.name) && s.uid == request.auth.uid
     && s.email == request.auth.token.email
     && s.statement == 'Declaro que actúo como representante autorizado de LOWCUT// Records y acepto este contrato en nombre del sello.'
@@ -150,14 +225,19 @@ match /contracts/{contractId} {
   allow get: if contractAdmin() || verifiedInvite(resource.data)
     || (contractAuthorized() && (!archiveOnly() || archiveContract(contractId)));
   allow list: if contractAdmin() || (contractAuthorized() && !archiveOnly());
-  allow create: if contractAdmin();
+  allow create: if contractAdmin() && (request.resource.data.get('type','release_contract') in ['release_contract','band_agreement']
+      && !request.resource.data.keys().hasAny(['templateVersion']) || validPending(request.resource.data));
   allow update: if contractAdmin()
-    ? (resource.data.status != 'signed'
-      || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active','updatedAt'])
-      || labelCountersignValid())
-    : (claimInvitationValid() || artistSignatureValid());
+    ? (resource.data.status=='signed'
+      ? (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active','updatedAt']) || labelCountersignValid())
+      : (newTemplate(resource.data)
+        ? (validPending(request.resource.data) && request.resource.data.type==resource.data.type
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['artistId','artistIds','authorizedUids','invitationEmail'])
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['terms','pageContent','draftData','title'])
+            || request.resource.data.pageRevision>resource.data.pageRevision))
+        : !request.resource.data.keys().hasAny(['templateVersion']) && !(request.resource.data.get('type','') in ['exclusive_artist','partner_agreement'])))
+    : (request.resource.data.status=='signed' ? artistSignatureValid() : claimInvitationValid());
   allow delete: if contractAdmin() && (resource.data.status != 'signed'
     || (resource.data.title == 'prueba2'
       && contractId in ['prueba2sdfsfda3gmailcom','prueba2sdfsfda3gmailcomv1794345602835']));
 }
-

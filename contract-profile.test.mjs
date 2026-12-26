@@ -92,6 +92,36 @@ try{
   await pass(setDoc(doc(admin,'releases','old'),assigned));
   await pass(setDoc(doc(admin,'releases','future'),assigned));
   await pass(setDoc(doc(admin,'contracts','private'),{...contract,status:'signed',invitationEmail:''}));
+  // Each test uses the emulator's isolated project and synthetic identities.
+  const labelTerms={labelName:'Label Representative',labelCapacity:'Personal',labelAddress:'Address'};
+  const soloTerms={...labelTerms,from:'2027-01-01',until:'2028-01-01',scope:'digital',works:'new',exceptions:'none',deliveries:'plan',license:'track',share:'40',deductions:'none',settlement:'terms',termination:'notice'};
+  const mediaTerms={...labelTerms,from:'2027-01-01',until:'',country:'AR',campaign:'no',notice:'15'};
+  const media=env.authenticatedContext('media',{email:'media@example.com',email_verified:true}).firestore();
+  for(const [type,terms] of Object.entries({partner_agreement:mediaTerms,release_contract:labelTerms,exclusive_artist:soloTerms,band_agreement:soloTerms})){
+    const outlet=type==='partner_agreement',target=outlet?media:db,uid=outlet?'media':'new';
+    const invitationEmail=uid+'@example.com';
+    const offer=buildContract({},{...contract,type,invitationEmail,terms,pageEs:'Acuerdo',pageEn:'Agreement'},type);
+    const path=client=>doc(client,'contracts',type);
+    await pass(setDoc(path(admin),offer));
+    if(outlet){
+      const wb=writeBatch(media);
+      wb.set(doc(media,'users',uid),{...docs.user,name:'Station',artistId:uid,email:invitationEmail,role:'partner',registrationContractId:type});
+      wb.update(path(media),{artistId:uid,artistIds:[uid],authorizedUids:[uid],updatedAt:serverTimestamp()});
+      await pass(wb.commit());
+      await fail(getDoc(doc(media,'artists','new')));
+      await fail(setDoc(doc(media,'artists',uid),{name:'Station',active:true}));
+    }
+    const fields={...(type==='band_agreement'?bandData:sign.releaseData),artist_name:'Test',adult_confirm:'Sí',country_confirm:'Sí',domicile:'Address'};
+    if(type!=='band_agreement')fields.capacity='self';
+    if(type!=='release_contract')delete fields.release_date;
+    else Object.assign(fields,{release_title:'Album',release_type:'EP',track_details:'Tracks',main_artists:'Artist',authors:'Author',producers:'Producer',genre:'Rock',master_owner:'Artist',explicit:'No'});
+    const submitted={...sign,signedBy:uid,artistId:uid,artistIds:[uid],authorizedUids:[uid],signature:{...sign.signature,email:invitationEmail,acceptedText:offer.pageContent.en,language:'en'},releaseData:fields};
+    await fail(updateDoc(path(target),{...submitted,releaseData:{...fields,adult_confirm:'No'}}));
+    await fail(updateDoc(path(target),{...submitted,signature:{...submitted.signature,acceptedText:'edited'}}));
+    await pass(updateDoc(path(target),submitted));
+    await pass(updateDoc(path(admin),{labelSignature,updatedAt:serverTimestamp()}));
+    await fail(updateDoc(path(admin),{pageContent:{es:'edited'}}));
+  }
   await pass(updateDoc(doc(admin,'users','new'),{archiveOnly:true,archiveContractIds:['band','private'],archiveReleaseIds:['old']}));
   await pass(getDoc(doc(db,'contracts','band')));
   await fail(getDoc(doc(db,'contracts','private')));
