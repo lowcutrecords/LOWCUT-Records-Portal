@@ -1,0 +1,56 @@
+#partnerMaterials{margin:20px 0;background:#0b0b0b;border:1px solid #343434;padding:clamp(15px,3vw,32px);color:#f4f3ef;--paper:#f2f0eb}
+#partnerMaterials [hidden],#partnerMaterials[hidden]{display:none!important}
+.pm-head,.pm-bar,.pm-links,.pm-flags,.pm-footer,.pm-subhead,.pm-send,.pm-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pm-head,.pm-subhead,.pm-footer{justify-content:space-between}
+.pm-head h2{font-size:clamp(32px,5vw,62px);letter-spacing:-.055em;line-height:1;margin:8px 0}
+.pm-intro,.pm-footer p{max-width:740px;color:#bababa;font-size:13px;line-height:1.6;margin:10px 0 16px}
+#partnerMaterials button,#partnerMaterials select{cursor:pointer}
+#partnerMaterials button:disabled{cursor:not-allowed;opacity:.48}
+#partnerMaterials :focus-visible{outline:2px solid #718fd8;outline-offset:3px}
+.pm-status{font:13px/1.5 Arial,sans-serif}
+.pm-status:not(:empty){margin:18px 0;border-left:3px solid #fafafa;padding:10px 14px;background:#1c1c1c}
+.pm-status.pm-error{color:#ffaeae}
+.pm-bar{border-top:1px solid #353535;padding-top:20px;margin-top:10px}
+.pm-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-right:auto}
+.pm-tabs button,.pm-bar input,.pm-bar select,.pm-links a,.pm-links button,.pm-form button{border:1px solid #444;padding:11px 13px;font:700 12px Arial,sans-serif;color:#d4d4d4;background:#111;text-decoration:none}
+.pm-tabs [aria-pressed=true],.pm-tabs button:hover,.pm-links a{background:var(--paper);color:#0a0a0a;border-color:var(--paper)}
+.pm-bar input,.pm-bar select{max-width:min(100%,260px);min-width:0;font-weight:400;font-size:13px}
+.pm-count,.pm-flags,.pm-rights,.pm-source{font:700 11px/1.5 "Courier New",monospace;letter-spacing:.035em}
+.pm-count{margin:18px 0 10px;text-transform:uppercase;color:#aaa}
+.pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.pm-card,.pm-empty{border:1px solid #3d3d3d;overflow-wrap:anywhere;padding:20px;background:#131313}
+.pm-card{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pm-empty{grid-column:1/-1;color:#c5c5c5;padding:36px 20px;text-align:center;font:14px/1.65 Arial,sans-serif;border-style:dashed}
+.pm-flags b{padding:3px 8px;border:1px solid #888}
+.pm-private .pm-flags b{background:var(--paper);color:#111;border-color:var(--paper)}
+.pm-card h3,.pm-subhead h3{font-size:26px;letter-spacing:-.035em;line-height:1.05;margin:4px 0 0}
+.pm-source,.pm-rights{color:#bbb}
+.pm-usage,.pm-embargo,.pm-warning{font:14px/1.55 Arial,sans-serif;white-space:pre-line;margin:0}
+.pm-warning,.pm-embargo{color:#f5d39c;border-left:2px solid #f5d39c;padding-left:10px}
+.pm-links{margin-top:auto;padding-top:12px;gap:6px}
+.pm-links a:hover,.pm-links button:hover{border-color:#eee;background:#303030;color:white}
+.pm-links [data-action=withdraw]{color:#ffbdbd}
+.pm-footer{border-top:1px solid #333;margin-top:20px;padding-top:10px}
+.pm-form{margin:16px 0;padding:clamp(16px,3vw,28px);background:var(--paper);color:#111;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;scroll-margin-top:100px}
+#pm-editor{scroll-margin-top:100px}
+.pm-wide{grid-column:1/-1}
+.pm-form label{display:grid;gap:7px;min-width:0;font:bold 13px/1.4 Arial,sans-serif}
+.pm-form input:not([type=checkbox]),.pm-form select,.pm-form textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #4f4f4f;border-radius:0;color:#111;background:#fff;padding:11px;font:14px Arial,sans-serif}
+.pm-form fieldset{display:grid;min-width:0;border:1px solid #b4b2ac;gap:14px;padding:16px}
+.pm-form p{font:13px/1.5 Arial,sans-serif;color:#454545;overflow-wrap:anywhere;margin:0}
+.pm-form a{color:#111;font-weight:700;text-decoration:underline}
+.pm-form .pm-check{display:flex;align-items:flex-start;gap:9px;font-weight:500}
+.pm-check input{flex:none;accent-color:#111;width:17px;height:17px;margin:0}
+.pm-pick{align-items:end}
+.pm-pick label{flex:1 1 210px}
+.pm-form button{background:transparent;color:#111}
+.pm-form #pm-save{color:white;background:#111;letter-spacing:.06em;padding:14px 17px}
+#pm-error{font:13px/1.5 Arial,sans-serif;color:#8c1818}
+@media(max-width:620px){
+  .pm-form{grid-template-columns:minmax(0,1fr)}
+  .pm-form fieldset{padding:12px}
+  .pm-tabs button,.pm-links button,.pm-links a{padding:11px 9px}
+  .pm-bar input,.pm-bar select{max-width:100%;width:100%}
+  .pm-head button,.pm-send button{width:100%}
+  .pm-form input:not([type=checkbox]),.pm-form select,.pm-form textarea{font-size:16px}
+}

@@ -73,6 +73,7 @@ button,input,a{font:inherit}.hidden{display:none!important}.mono{font-family:"Co
 </style>
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 <link rel="stylesheet" href="portal-shell.css">
+<link rel="stylesheet" href="partner-materials.css?v=20261226m1">
 <link rel="stylesheet" href="signup-entry.css">
 <style>
 .lc-copy{font:14px/1.55 Arial,sans-serif;overflow-wrap:anywhere;margin:14px 0}
@@ -237,6 +238,7 @@ html[lang="es"] #hidePortalUpdate [lang="en"],html[lang="en"] #hidePortalUpdate 
 
   <section id="publicArtistManager" class="web-manager hidden"></section>
 <section id="publicPartnerManager" class="web-manager hidden"></section>
+<section id="partnerMaterials" aria-label="Materiales" hidden></section>
 
   <section id="loginActivitySection" class="portal-section hidden">
     <p id="retentionStatus" role="status"></p>
@@ -333,7 +335,8 @@ import {kinds,recipientRole} from './agreement-terms.mjs?v=20261226a';
 import { buildContract, available, signatureUrl, disposableTestContract } from './contract-model.mjs?v=20261226a';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-import {mountPortalShell} from './portal-shell.mjs?v=20261226a';
+import {mountPortalShell} from './portal-shell.mjs?v=20261226m1';
+import {mountMaterials} from './partner-materials.mjs?v=20261226m1';
 import {mountPublicPartners} from './public-partners.mjs';
 import { mountPublicArtists } from './public-artists.mjs';
 import { getFirestore, doc, getDoc, collection, getDocs, query, where, addDoc, setDoc, deleteDoc, serverTimestamp, writeBatch, runTransaction, onSnapshot, orderBy, limit, Timestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
@@ -468,6 +471,7 @@ metadataClose?.addEventListener('click',()=>metadataModal?.classList.add('hidden
 metadataModal?.addEventListener('click',(e)=>{if(e.target===metadataModal)metadataModal.classList.add('hidden')});
 
 onAuthStateChanged(auth,async(user)=>{
+  materials.reset();
   stopContractWatch();stopContractWatch=()=>{};stopRoleWatch();stopRoleWatch=()=>{};
   clearInterval(cleanupTimer);$('archiveAccount').replaceChildren();$('archiveForm').onsubmit=null;
   if(!user){currentProfile=null;cachedReleases=[];cachedContracts=[];cachedLoginLogs=[];cachedPublicReleases=[];loginBtn.disabled=false;loginBtn.textContent=t('enter');loginForm.reset();initialChoice();if(window.grecaptcha&&grecaptcha.reset) grecaptcha.reset();show(loginView);return;}
@@ -522,7 +526,7 @@ onAuthStateChanged(auth,async(user)=>{
     },()=>{if(auth.currentUser?.uid===user.uid)signOut(auth)});
     if(!profile.archiveOnly)stopContractWatch=onSnapshot(profile.role==='admin'?contractRef:query(contractRef,where('authorizedUids','array-contains',user.uid)),snap=>{
       if(auth.currentUser?.uid!==user.uid)return;
-      cachedContracts=snap.docs.map(d=>({...d.data(),id:d.id}));const legacy=contracts.find(c=>c.legacyPlaceholder);if(legacy&&!cachedContracts.some(c=>c.id===legacy.id))cachedContracts.push(legacy);renderContracts(cachedContracts);renderContractAdminList();$('contractCount').textContent=cachedContracts.length;
+      cachedContracts=snap.docs.map(d=>({...d.data(),id:d.id}));const legacy=contracts.find(c=>c.legacyPlaceholder);if(legacy&&!cachedContracts.some(c=>c.id===legacy.id))cachedContracts.push(legacy);renderContracts(cachedContracts);renderContractAdminList();materials.sync();$('contractCount').textContent=cachedContracts.length;
       if(profile.role==='admin')renderAdminDashboard(cachedReleases,cachedContracts,cachedAdminUsers);
     },err=>{console.error('CONTRACT WATCH',err);if(profile.role==='admin'){$('contractFormStatus').textContent='No se pudo actualizar el estado. Recargá el portal.';}});
     if(profile.role==='admin')renderLoginLogs(cachedLoginLogs);
@@ -1036,7 +1040,40 @@ const publicPartnerManager=mountPublicPartners($('publicPartnerManager'),{
     const {id,...fields}=data;await setDoc(ref,{...fields,updatedAt:serverTimestamp()});
   }
 });
-const portalShell=mountPortalShell(dashboardView,()=>currentProfile);
+// Keep the public directory separate from signed agreements and Drive references.
+function materialRef(scope){
+  return scope?collection(db,'contracts',scope,'materials'):collection(db,'pressMaterials');
+}
+const materials=mountMaterials($('partnerMaterials'),{
+  profile:()=>currentProfile,contracts:()=>cachedContracts,users:()=>cachedAdminUsers,english:()=>currentLang==='en',
+  watch(scope,admin,receive){
+    const ref=materialRef(scope);
+    return onSnapshot(admin?ref:query(ref,where('enabled','==',true)),{includeMetadataChanges:true},snap=>{
+      if(snap.metadata.fromCache){receive([],true);return;}
+      receive(snap.docs.map(d=>({...d.data(),id:d.id})),false);
+    },()=>receive([],true));
+  },
+  async publicFiles(){
+    const response=await fetch('https://api.github.com/repos/'+PORTAL_REPO+'/contents/assets/partners?ref=main',{
+      cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',headers:{Accept:'application/vnd.github+json'}
+    });
+    if(!response.ok)throw Error('GitHub');
+    return (await response.json()).filter(f=>f.type==='file').map(f=>f.name);
+  },
+  async write(scope,previous,patch){
+    if(currentProfile?.role!=='admin'||!currentProfile.active||currentProfile.archiveOnly)throw Error('Acceso administrativo requerido.');
+    const ref=doc(materialRef(scope),previous?.id||crypto.randomUUID());
+    await runTransaction(db,async tx=>{
+      const saved=await tx.get(ref);
+      if(previous?!saved.exists()||!saved.data().updatedAt?.isEqual(previous.updatedAt):saved.exists())
+        throw Error('La ficha cambió. Actualizá los materiales antes de continuar.');
+      const record={...patch,updatedAt:serverTimestamp()};
+      if(previous)tx.update(ref,record);
+      else tx.set(ref,{...record,createdAt:serverTimestamp()});
+    });
+  }
+});
+const portalShell=mountPortalShell(dashboardView,()=>currentProfile,pane=>materials.select(pane==='materials'));
 
 </script>
 </body>

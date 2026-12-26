@@ -15,11 +15,22 @@ Cada cuenta nueva requiere una invitación y correo verificado. Las cuentas de p
 
 Los contratos identifican a las personas que contratan bajo la denominación del sello. La representación y la mayoría de edad se revisan antes de la aceptación del sello. Los PDF de autorización, de hasta 150 KiB, se conservan dentro del documento privado, sin enviar el archivo en avisos. No se solicitan números ni fotos de DNI. El formulario ofrece una copia descargable de las nuevas versiones aceptadas. Los acuerdos históricos y enlaces de PDF se conservan.
 
-Los permisos del servicio de firma y del portal se publican en Firebase por separado. Los dos fragmentos del repositorio se integran con las reglas del proyecto y se prueban con datos ficticios antes de usarlos. El portal y la página de firma se actualizan desde sus respectivos repositorios.
+Los permisos del servicio de firma y del portal se publican en Firebase por separado. Los fragmentos del repositorio se integran con las reglas del proyecto y se prueban con datos ficticios antes de usarlos. El portal y la página de firma se actualizan desde sus respectivos repositorios.
+
+## Materiales para partners
+
+En **Materiales → Agregar material**, elegí el acceso y consigná para cada archivo los usos permitidos, las fechas y los créditos.
+
+- Para material público, subí el archivo a `assets/partners/` de la rama `main` en GitHub y actualizá la lista en el portal. El archivo ya es público en GitHub aun si la ficha se retira. Los partners activos con correo verificado ven las fichas habilitadas.
+- Para material privado, elegí el acuerdo vigente firmado por ambas partes. Compartí un único archivo de Drive con acceso restringido y rol de lector. Verificá los permisos reales de descarga, copia e impresión en Drive. Para un inédito, confirmá la autorización del artista. El embargo se expresa en hora argentina y limita la difusión. La escucha puede ser anticipada.
+- Las autorizaciones especiales de descarga y emisión son independientes. El portal habilita cada opción según el anexo firmado. Antes de activarla, comprobá que el alcance incluya el archivo y el destinatario. Los controles son por archivo en Drive. Si dos partners tienen distintos permisos de descarga, usá copias separadas con sus respectivos accesos.
+- **Retirar** oculta la ficha. Al retirar un archivo o finalizar el acuerdo, quitá también el acceso correspondiente en Drive. El portal no modifica los permisos de Drive ni elimina archivos externos.
+
+Los metadatos públicos se guardan en `pressMaterials` y las referencias privadas en `contracts/{agreement}/materials`. El portal consulta las fichas habilitadas por acuerdo, sin listar otras cuentas. Los archivos y permisos permanecen en los servicios de origen.
 
 ## Aplicar las reglas
 
-Comparar las reglas publicadas con los dos fragmentos. Conservar `myProfile()` y los permisos de colecciones ajenas al cambio. Sustituir las funciones y los bloques de `users`, `artists` y `contracts` por `contract-profile.rules.fragment`. Integrar `archive-access.rules.fragment` en los bloques de `loginLogs` y `releases`, conservando permisos adicionales imprescindibles para integraciones autorizadas. Evitar permisos superpuestos. Verificar la combinación en emulador antes de publicarla en el proyecto correcto.
+Comparar las reglas publicadas con los tres fragmentos. Conservar `myProfile()` y los permisos de colecciones ajenas al cambio. Sustituir las funciones y los bloques de `users`, `artists` y `contracts` por `contract-profile.rules.fragment`. Integrar `archive-access.rules.fragment` en los bloques de `loginLogs` y `releases`, conservando permisos adicionales imprescindibles para integraciones autorizadas. Agregar una sola vez `partner-materials.rules.fragment` en el mismo ámbito de base de datos, junto a las funciones de contrato. Evitar permisos superpuestos. Verificar la combinación en emulador antes de publicarla en el proyecto correcto.
 
 ### Archivo de artistas
 
@@ -39,7 +50,7 @@ Publicar de forma coordinada el portal y el template. Un enlace antiguo a otro r
 
 ## Pruebas locales
 
-Requiere Node 22 y Java para el emulador. Ejecutar `npm install`, luego `npm test`. Se utiliza el proyecto local ficticio `demo-lowcut-contracts`, puerto 8099; no se usa Firebase de producción.
+Requiere Node 22 y Java para el emulador. Ejecutar `npm install`, luego `npm test` y `node --test materials-model.test.mjs`. Se utiliza el proyecto local ficticio `demo-lowcut-contracts`, puerto 8099; no se usa Firebase de producción.
 
 Las pruebas comprueban invitaciones verificadas, registro atómico y asignación, lectura por usuario, estado pendiente, firma, revisión del texto, bloqueo por desactivación, rechazo de escalada de permisos y conservación de firmados. La configuración `firebase.tests.json` es exclusivamente local; no usarla para desplegar reglas.
 

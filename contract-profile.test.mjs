@@ -7,7 +7,7 @@ const require=createRequire(process.env.LOWCUT_TEST_DEPS||import.meta.url);
 const {initializeTestEnvironment,assertFails,assertSucceeds}=require('@firebase/rules-unit-testing');
 const {doc,setDoc,getDoc,updateDoc,deleteDoc,getDocs,collection,query,where,writeBatch,serverTimestamp,Timestamp}=require('firebase/firestore');
 const common=`function signedIn(){return request.auth != null;} function myProfile(){return get(/databases/$(database)/documents/users/$(request.auth.uid));} function isActive(){return signedIn() && myProfile().data.active == true;} function isAdmin(){return isActive() && myProfile().data.role == 'admin';} function authorized(){return isActive() && request.auth.uid in resource.data.get('authorizedUids',[]);}`;
-const rules=process.env.LOWCUT_RULES_FILE?fs.readFileSync(process.env.LOWCUT_RULES_FILE,'utf8'):`rules_version = '2'; service cloud.firestore { match /databases/{database}/documents { ${common} ${fs.readFileSync(new URL('./contract-profile.rules.fragment',import.meta.url),'utf8')} ${fs.readFileSync(new URL('./archive-access.rules.fragment',import.meta.url),'utf8')} } }`;
+const rules=process.env.LOWCUT_RULES_FILE?fs.readFileSync(process.env.LOWCUT_RULES_FILE,'utf8'):`rules_version = '2'; service cloud.firestore { match /databases/{database}/documents { ${common} ${fs.readFileSync(new URL('./contract-profile.rules.fragment',import.meta.url),'utf8')} ${fs.readFileSync(new URL('./partner-materials.rules.fragment',import.meta.url),'utf8')} ${fs.readFileSync(new URL('./archive-access.rules.fragment',import.meta.url),'utf8')} } }`;
 const env=await initializeTestEnvironment({projectId:'demo-lowcut-contracts',firestore:{host:'127.0.0.1',port:Number(process.env.LOWCUT_EMULATOR_PORT||8099),rules}});
 const contract={title:'Release',status:'pending',active:true,artistId:'',artistIds:[],authorizedUids:[],invitationEmail:'new@example.com',pageRevision:1};
 const identity={uid:'new',email:'new@example.com',emailVerified:true};
@@ -95,7 +95,7 @@ try{
   // Each test uses the emulator's isolated project and synthetic identities.
   const labelTerms={labelName:'Label Representative',labelCapacity:'Personal',labelAddress:'Address'};
   const soloTerms={...labelTerms,from:'2027-01-01',until:'2028-01-01',scope:'digital',works:'new',exceptions:'none',deliveries:'plan',license:'track',share:'40',deductions:'none',settlement:'terms',termination:'notice'};
-  const mediaTerms={...labelTerms,from:'2027-01-01',until:'',country:'AR',campaign:'no',notice:'15'};
+  const mediaTerms={...labelTerms,from:'2020-01-01',until:'',country:'AR',campaign:'no',notice:'15'};
   const media=env.authenticatedContext('media',{email:'media@example.com',email_verified:true}).firestore();
   for(const [type,terms] of Object.entries({partner_agreement:mediaTerms,release_contract:labelTerms,exclusive_artist:soloTerms,band_agreement:soloTerms})){
     const outlet=type==='partner_agreement',target=outlet?media:db,uid=outlet?'media':'new';
@@ -122,6 +122,39 @@ try{
     await pass(updateDoc(path(admin),{labelSignature,updatedAt:serverTimestamp()}));
     await fail(updateDoc(path(admin),{pageContent:{es:'edited'}}));
   }
+  // Partner material access is independent of the public partner directory.
+  const publicFile=client=>doc(client,'pressMaterials','art');
+  const material=client=>doc(client,'contracts','partner_agreement','materials','song');
+  const directory=client=>collection(client,'contracts','partner_agreement','materials');
+  const press={title:'Logo',file:'Logo A.png',kind:'logo',usage:'Unchanged',enabled:true,embargo:null,
+    approved:false,download:false,broadcast:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+  const song={...press,file:'Test_File_123',kind:'unreleased',approved:true,usage:'Preview only'};
+  await pass(setDoc(publicFile(admin),press));
+  await pass(getDoc(publicFile(media)));
+  await fail(getDoc(publicFile(db)));
+  await fail(getDoc(publicFile(env.unauthenticatedContext().firestore())));
+  await fail(setDoc(publicFile(admin),{...press,file:'../song.png'}));
+  await fail(updateDoc(publicFile(admin),{kind:'unreleased',updatedAt:serverTimestamp()}));
+  await fail(setDoc(material(media),song));
+  await fail(setDoc(material(admin),{...song,approved:false}));
+  await fail(setDoc(material(admin),{...song,download:true}));
+  await fail(setDoc(doc(admin,'contracts','orphan','materials','song'),song));
+  await pass(setDoc(material(admin),song));
+  await pass(getDoc(material(media)));
+  await fail(getDoc(material(db)));
+  await pass(getDocs(query(directory(media),where('enabled','==',true))));
+  await fail(getDocs(directory(media)));
+  await fail(updateDoc(material(media),{download:true}));
+  await fail(updateDoc(material(admin),{title:'X'.repeat(121),updatedAt:serverTimestamp()}));
+  await fail(updateDoc(material(admin),{extra:true,updatedAt:serverTimestamp()}));
+  await fail(deleteDoc(material(media)));
+  await pass(updateDoc(doc(admin,'contracts','partner_agreement'),{active:false,updatedAt:serverTimestamp()}));
+  await fail(getDoc(material(media)));
+  await pass(updateDoc(material(admin),{enabled:false,updatedAt:serverTimestamp()}));
+  await pass(updateDoc(doc(admin,'contracts','partner_agreement'),{active:true,updatedAt:serverTimestamp()}));
+  await fail(getDoc(material(media)));
+  await pass(updateDoc(doc(admin,'users','media'),{archiveOnly:true}));
+  await fail(getDoc(publicFile(media)));
   await pass(updateDoc(doc(admin,'users','new'),{archiveOnly:true,archiveContractIds:['band','private'],archiveReleaseIds:['old']}));
   await pass(getDoc(doc(db,'contracts','band')));
   await fail(getDoc(doc(db,'contracts','private')));

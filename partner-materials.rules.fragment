@@ -1,0 +1,73 @@
+// /pressMaterials/{id}: public GitHub filename. /contracts/{id}/materials/{id}: Drive file ID.
+// Required: title 1..120, usage 1..900, kind enum, file 1..160, approved/download/
+// broadcast/enabled booleans, embargo timestamp or null (publication only),
+// createdAt (immutable) and updatedAt server timestamps. No emails, URLs or account lists.
+// The immutable parent agreement supplies the single recipient and both signatures.
+function pressAdmin() {
+  return contractAdmin() && !archiveOnly();
+}
+function pressPartner() {
+  return contractActiveUser() && !archiveOnly() && myProfile().data.role=='partner'
+    && request.auth.token.email_verified==true;
+}
+function pressDay(s) {
+  let d=s.split('-');
+  return timestamp.date(int(d[0]),int(d[1]),int(d[2])) + duration.value(3,'h');
+}
+function pressAgreement(id) {
+  return get(/databases/$(database)/documents/contracts/$(id)).data;
+}
+function pressActive(c) {
+  return c.type=='partner_agreement' && c.active==true && c.status=='signed'
+    && c.authorizedUids is list && c.authorizedUids.size()==1 && c.authorizedUids[0]==c.signedBy
+    && c.signature.acceptedText.size()>0 && c.labelSignature.uid.size()>0
+    && request.time>=pressDay(c.terms.from)
+    && (c.terms.until=='' || request.time<pressDay(c.terms.until)+duration.value(1,'d'));
+}
+function pressRecipient(c) {
+  return c.signedBy==request.auth.uid && pressActive(c);
+}
+function validPressFile(d) {
+  let keys=['title','usage','kind','file','download','broadcast','approved','enabled','embargo','createdAt','updatedAt'];
+  return d.keys().hasOnly(keys) && d.keys().hasAll(keys)
+    && d.title is string && d.title.size()>0 && d.title.size()<=120
+    && d.usage is string && d.usage.size()>0 && d.usage.size()<=900
+    && d.file is string && d.file.size()>0 && d.file.size()<=160
+    && d.kind in ['press','logo','art','audio','video','unreleased']
+    && d.download is bool && d.broadcast is bool && d.enabled is bool && d.approved is bool
+    && (d.embargo==null || d.embargo is timestamp)
+    && d.createdAt is timestamp && d.updatedAt==request.time;
+}
+function validPublicPress(d) {
+  return validPressFile(d) && d.kind!='unreleased' && d.embargo==null
+    && !d.download && !d.broadcast && !d.approved
+    && d.file.matches('(?i)^[a-z0-9áéíóúñü][a-z0-9áéíóúñü _().-]*[.](webp|png|jpe?g|pdf|zip|mp3|m4a|wav|flac|mp4|webm|mov)$');
+}
+function validPrivatePress(d,c) {
+  let t=c.terms;
+  return validPressFile(d) && pressActive(c) && d.file.matches('^[A-Za-z0-9_-]{10,160}$')
+    && d.approved==(d.kind=='unreleased')
+    && (!d.approved || t.campaign=='no' || (t.unreleased=='yes' && t.permission.size()>0))
+    && (!d.download || (t.campaign=='yes' && t.download=='yes' && t.downloadScope.size()>0))
+    && (!d.broadcast || (d.kind in ['audio','unreleased'] && t.campaign=='yes'
+        && t.broadcast=='yes' && t.broadcastScope.size()>0));
+}
+function pressWithdraw(d) {
+  return validPressFile(d) && !d.enabled && resource.data.enabled
+    && d.diff(resource.data).affectedKeys().hasOnly(['enabled','updatedAt']);
+}
+match /pressMaterials/{id} {
+  allow read: if pressAdmin() || (pressPartner() && resource.data.enabled==true);
+  allow create: if pressAdmin() && request.resource.data.createdAt==request.time
+    && validPublicPress(request.resource.data);
+  allow update: if pressAdmin() && request.resource.data.createdAt==resource.data.createdAt
+    && validPublicPress(request.resource.data);
+}
+match /contracts/{agreement}/materials/{id} {
+  allow read: if pressAdmin() || (pressPartner() && resource.data.enabled==true
+    && pressRecipient(pressAgreement(agreement)));
+  allow create: if pressAdmin() && request.resource.data.createdAt==request.time
+    && validPrivatePress(request.resource.data,pressAgreement(agreement));
+  allow update: if pressAdmin() && request.resource.data.createdAt==resource.data.createdAt
+    && (pressWithdraw(request.resource.data) || validPrivatePress(request.resource.data,pressAgreement(agreement)));
+}
